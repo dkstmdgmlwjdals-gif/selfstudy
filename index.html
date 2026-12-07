@@ -3,138 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 AI 24시간 내신 변형문제 출제소</title>
+  <title>수능애문제은행</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; padding: 20px 14px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 680px; background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); overflow: hidden; }
-    .header { background: #0f172a; color: #fff; padding: 24px; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { font-size: 19px; font-weight: 700; }
-    .header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
-    .badge { background: #10b981; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
-    .form-section { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    select, input, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; transition: 0.15s; }
-    select:focus, input:focus, textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
-    .submit-btn { background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-    .submit-btn:hover { background: #1d4ed8; }
-    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .result-box { display: none; padding: 24px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
-    .result-content { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; font-size: 14.5px; line-height: 1.7; white-space: pre-wrap; }
-    .action-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-    .btn-sub { flex: 1; padding: 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; text-align: center; cursor: pointer; text-decoration: none; border: none; }
-    .btn-print { background: #e2e8f0; color: #1e293b; }
-    .btn-kakao { background: #fee500; color: #191919; }
-    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>24시간 AI 내신 기출 변형문제 출제소</h1>
-        <p>시험 범위와 지문을 입력하면 즉시 맞춤 변형문제를 제작합니다</p>
-      </div>
-      <span class="badge">● 24H 자동출제</span>
-    </div>
-
-    <div class="form-section">
-      <div class="row">
-        <div>
-          <label>학년 / 학교명</label>
-          <input type="text" id="gradeSchool" placeholder="예: 고1 / OO고" />
-        </div>
-        <div>
-          <label>과목 선택</label>
-          <select id="subject">
-            <option value="영어">영어 (교과서·모의고사·EBS)</option>
-            <option value="국어">국어 (문학·비문학·문법)</option>
-            <option value="수학">수학 (개념·유형 변형)</option>
-            <option value="사회탐구">사회탐구 (통합사회·사탐)</option>
-            <option value="과학탐구">과학탐구 (통합과학·과탐)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label>출제 유형</label>
-          <select id="questionType">
-            <option value="객관식 5지선다 + 서술형 혼합 (3문제)">객관식 + 서술형 혼합 (3문제)</option>
-            <option value="어법·어휘·빈칸추론 집중 변형 (3문제)">어법·어휘·빈칸 집중 (3문제)</option>
-            <option value="고난도 서술형 영작/조건영작 (2문제)">고난도 서술형 집중 (2문제)</option>
-            <option value="핵심 개념 확인 및 함정 선지 변형 (3문제)">핵심 개념 및 함정 선지 (3문제)</option>
-          </select>
-        </div>
-        <div>
-          <label>난이도</label>
-          <select id="difficulty">
-            <option value="중상 (학교 내신 2~3등급 수준)">중상 (일반 학교 내신 표준)</option>
-            <option value="최상 (1등급 변별력 고난도)">최상 (1등급 킬러·고난도)</option>
-            <option value="기본 (기초 개념 및 내용일치 확인)">기본 (기초 다지기용)</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label>시험 범위 또는 지문/개념 입력 (상세할수록 정확합니다)</label>
-        <textarea id="scopeText" placeholder="예시 1) 공통영어1 천재(조수경) 2과 본문 전체를 붙여넣어 주세요.&#10;예시 2) 2026년 9월 고1 모의고사 29번 지문 + 변형 포인트 요청&#10;예시 3) 수학(상) 이차방정식의 근과 계수의 관계 심화 변형"></textarea>
-      </div>
-
-      <button class="submit-btn" id="generateBtn" onclick="generateProblems()">✨ AI 변형문제 즉시 제작하기</button>
-    </div>
-
-    <div class="result-box" id="resultBox">
-      <div class="result-content" id="resultContent"></div>
-      <div class="action-bar">
-        <button class="btn-sub btn-print" onclick="window.print()">🖨️ 문제지 인쇄 / PDF 저장</button>
-        <a href="https://open.kakao.com/o/su6j9hZi" target="_blank" class="btn-sub btn-kakao">💬 추가 자료·1:1 과외 문의 (오픈채팅)</a>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    async function generateProblems() {
-      const gradeSchool = document.getElementById("gradeSchool").value.trim() || "미입력";
-      const subject = document.getElementById("subject").value;
-      const questionType = document.getElementById("questionType").value;
-      const difficulty = document.getElementById("difficulty").value;
-      const scopeText = document.getElementById("scopeText").value.trim();
-
-      if (!scopeText) {
-        alert("시험 범위나 지문 내용을 입력해 주세요!");
-        return;
-      }
-
-      const btn = document.getElementById("generateBtn");
-      const resultBox = document.getElementById("resultBox");
-      const resultContent = document.getElementById("resultContent");
-
-      btn.disabled = true;
-      btn.innerText = "⏳ 내신 출제 전문 AI가 문제를 제작 중입니다 (약 10~15초 소요)...";
-      resultBox.style.display = "block";
-      resultContent.innerText = "지문을 분석하고 학교 내신 출제 경향에 맞춰 변형문제를 생성하고 있습니다...";
-
-      try {
-        const response = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gradeSchool, subject, questionType, difficulty, scopeText })
-        });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "생성 중 오류가 발생했습니다.");
-
-        resultContent.innerText = data.result;
-      } catch (err) {
-        resultContent.innerText = "⚠️ 오류 안내: " + err.message + "\n잠시 후 다시 시도하거나 하단 오픈채팅으로 문의해 주세요.";
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "✨ AI 변형문제 즉시 제작하기";
-      }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
     }
-  </script>
-</body>
-</html>
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .brand-title:hover {
+      opacity: 0.88;
+    }
+    .header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .badge {
+      background: #10b981;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .form-body {
+      padding: 26px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    label.field-
