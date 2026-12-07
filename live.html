@@ -177,10 +177,14 @@
           <label class="block text-xs font-extrabold text-blue-900 mb-1.5">학생 이름</label>
           <input id="stu-name" type="text" placeholder="예: 김민준" onkeydown="if(event.key==='Enter') enterStudyCamp('camera')" class="w-full rounded-2xl border-2 border-blue-200 px-4 py-3 text-sm font-bold bg-white focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 transition" />
         </div>
-        <div class="sm:col-span-8">
+        <div id="stu-entry-pin-wrap" class="sm:col-span-3">
+          <label class="block text-xs font-extrabold text-blue-900 mb-1.5">입장 비밀번호</label>
+          <input id="stu-entry-pin" type="password" inputmode="numeric" maxlength="20" placeholder="비번 입력" onkeydown="if(event.key==='Enter') enterStudyCamp('camera')" class="w-full rounded-2xl border-2 border-blue-200 px-3.5 py-3 text-sm font-extrabold tracking-wider bg-white focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 transition" />
+        </div>
+        <div class="sm:col-span-5">
           <label class="block text-xs font-extrabold text-blue-900 mb-1.5">내 출입 · 학습 상태</label>
           <div id="stu-assigned-banner" class="w-full rounded-2xl border border-blue-200 bg-blue-100/70 px-4 py-3 text-xs sm:text-sm font-bold text-blue-900 transition">
-            이름을 입력하고 [🎥 카메라 입장] 또는 [🖥️ 화면공유]를 눌러주세요.
+            이름과 입장 비번을 입력하고 [🎥 카메라 입장]을 눌러주세요.
           </div>
         </div>
       </div>
@@ -259,8 +263,23 @@
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btn-help-sound-toggle" onclick="toggleHelpAlertSound()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">🔔 질문 알림음 ON</button>
           <button type="button" onclick="toggleKakaoBox()" class="px-4 py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">💬 카톡 초대 링크</button>
-          <button type="button" onclick="changeAdminPin()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">🔑 비밀번호</button>
+          <button type="button" onclick="toggleStudentEntryPinBox()" class="px-3.5 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs sm:text-sm font-extrabold transition cursor-pointer">🔒 학생 입장 비번</button>
+          <button type="button" onclick="changeAdminPin()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">🔑 선생님 비번</button>
         </div>
+      </div>
+
+      <!-- 학생 입장 비밀번호 설정 펼침 박스 -->
+      <div id="student-entry-pin-box" class="hidden rounded-2xl bg-violet-50/90 border border-violet-200 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-extrabold text-violet-950">🔒 학생 화상 입장 비밀번호 설정</h4>
+          <button type="button" onclick="toggleStudentEntryPinBox(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">닫기 ✕</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="admin-student-entry-pin-input" type="text" maxlength="20" placeholder="예: 2026 (비우고 저장하면 비번 없이 바로 입장)" class="flex-1 rounded-xl border border-violet-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-extrabold tracking-wider text-slate-900 focus:outline-none focus:border-violet-500" />
+          <button type="button" onclick="saveStudentEntryPinFromAdmin()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold cursor-pointer shrink-0">비번 저장</button>
+          <button type="button" onclick="clearStudentEntryPinFromAdmin()" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer shrink-0">비번 해제</button>
+        </div>
+        <p id="admin-student-entry-pin-status" class="text-[11px] font-bold text-violet-900/80"></p>
       </div>
 
       <!-- 카카오톡 초대 링크 펼침 박스 (날짜·시간 예약 연동) -->
@@ -504,7 +523,8 @@
       videos: [],
       submissions: [],
       attendanceLogs: {},
-      liveSchedule: null
+      liveSchedule: null,
+      studentEntryPin: ''
     };
 
     var state = JSON.parse(JSON.stringify(defaultState));
@@ -868,6 +888,7 @@
       merged.submissions = Array.isArray(merged.submissions) ? merged.submissions : Object.values(merged.submissions || {});
       merged.attendanceLogs = (raw && raw.attendanceLogs && typeof raw.attendanceLogs === 'object') ? raw.attendanceLogs : {};
       merged.liveSchedule = normalizeLiveSchedule(raw && raw.liveSchedule);
+      merged.studentEntryPin = (raw && raw.studentEntryPin !== undefined && raw.studentEntryPin !== null) ? String(raw.studentEntryPin).trim() : '';
       return merged;
     }
 
@@ -1437,12 +1458,77 @@
       });
     }
 
+    function verifyStudentEntryPassword(showAlert) {
+      var requiredPin = String(state.studentEntryPin || '').trim();
+      if (!requiredPin) return true;
+      if (isStudentEntered && currentSessionId) return true;
+      var pinEl = document.getElementById('stu-entry-pin');
+      var entered = pinEl ? String(pinEl.value || '').trim() : '';
+      if (entered && entered === requiredPin) return true;
+      if (showAlert !== false) {
+        alert('입장 비밀번호가 올바르지 않습니다. 선생님께 안내받은 비밀번호를 입력해 주세요.');
+        if (pinEl) {
+          pinEl.value = '';
+          pinEl.focus();
+        }
+      }
+      return false;
+    }
+
+    function toggleStudentEntryPinBox(forceState) {
+      var box = document.getElementById('student-entry-pin-box');
+      if (!box) return;
+      var show = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+      if (show) {
+        var inp = document.getElementById('admin-student-entry-pin-input');
+        if (inp) inp.value = String(state.studentEntryPin || '').trim();
+        renderStudentEntryPinUi();
+        box.classList.remove('hidden');
+        if (inp) inp.focus();
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function saveStudentEntryPinFromAdmin() {
+      var inp = document.getElementById('admin-student-entry-pin-input');
+      var nextPin = inp ? String(inp.value || '').trim() : '';
+      saveField('studentEntryPin', nextPin);
+      renderStudentEntryPinUi();
+      alert(nextPin ? ('학생 입장 비밀번호가 [' + nextPin + ']로 설정되었습니다.') : '학생 입장 비밀번호가 해제되어 이름만으로 입장할 수 있습니다.');
+    }
+
+    function clearStudentEntryPinFromAdmin() {
+      var inp = document.getElementById('admin-student-entry-pin-input');
+      if (inp) inp.value = '';
+      saveField('studentEntryPin', '');
+      renderStudentEntryPinUi();
+      alert('학생 입장 비밀번호가 해제되었습니다.');
+    }
+
+    function renderStudentEntryPinUi() {
+      var reqPin = String(state.studentEntryPin || '').trim();
+      var wrap = document.getElementById('stu-entry-pin-wrap');
+      var statusEl = document.getElementById('admin-student-entry-pin-status');
+      if (wrap) {
+        wrap.classList.toggle('hidden', !reqPin);
+      }
+      if (statusEl) {
+        statusEl.textContent = reqPin
+          ? ('🔒 현재 학생 입장 비밀번호 사용 중: ' + reqPin + ' (학생이 이름과 함께 이 비밀번호를 입력해야 입장합니다)')
+          : '🔓 현재 비밀번호 미설정 상태입니다. 비밀번호를 입력하고 [비번 저장]을 누르면 학생 입장에 비번이 적용됩니다.';
+      }
+    }
+
     async function enterStudyCamp(mode) {
       var nameInput = document.getElementById('stu-name');
       var name = nameInput ? nameInput.value.trim() : '';
       if (!name) {
         alert('먼저 본인 이름을 입력해 주세요!');
         if (nameInput) nameInput.focus();
+        return;
+      }
+      if (!verifyStudentEntryPassword(true)) {
         return;
       }
 
@@ -2062,6 +2148,7 @@
         if (typeof clearAllTeacherIframes === 'function') clearAllTeacherIframes();
         if (stuView) stuView.classList.remove('hidden');
         if (admView) admView.classList.add('hidden');
+        if (typeof renderSeats === 'function') renderSeats();
         if (stuBtn) stuBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition cursor-pointer whitespace-nowrap';
         if (admBtn) admBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
       } else {
@@ -2245,6 +2332,7 @@
       initSeatsGridDom();
       var activeCount = 0, liveCount = 0, helpCount = 0, visibleCount = 0;
 
+      var isAdminNow = (currentMode === 'admin');
       state.seats.forEach(function(s) {
         var num = s.seat;
         var occupied = Boolean(s.name);
@@ -2253,7 +2341,7 @@
         if (isLiveStream) liveCount++;
         if (s.status === '질문 있어요') helpCount++;
 
-        var showCard = adminSeatViewMode === 'all' || occupied;
+        var showCard = isAdminNow && (adminSeatViewMode === 'all' || occupied);
         if (showCard) visibleCount++;
 
         var badgeClass = 'bg-slate-100 text-slate-400';
@@ -2703,6 +2791,7 @@
       renderSeats();
       renderAttendanceLogs();
       renderScheduleGuidanceUi();
+      renderStudentEntryPinUi();
     }
 
     function initUi() {
