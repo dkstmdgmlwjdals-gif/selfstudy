@@ -42,6 +42,7 @@ ${scopeText}
     );
 
     const data = await response.json();
+    if (data.error) throw new Error(data.error.message || "Gemini API 오류");
     const outputText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!outputText) {
