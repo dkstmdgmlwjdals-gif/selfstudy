@@ -23,7 +23,7 @@ export default async function handler(req, res) {
 ${scopeText || ""}
 `.trim();
 
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
   let lastErrorMessage = "AI 응답을 생성하지 못했습니다.";
 
   try {
