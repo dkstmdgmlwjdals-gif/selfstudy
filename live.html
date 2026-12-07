@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자기주도학습 캠프 · 통합 스터디룸 대문</title>
+  <!-- 카카오톡 · 인앱 브라우저 접속 시 크롬(Chrome) · 사파리(Safari) 자동 전환 -->
+  <script>
+    (function() {
+      var ua = navigator.userAgent || '';
+      var lowerUa = ua.toLowerCase();
+      var url = window.location.href || '';
+      if (!/^https?:/i.test(url)) return;
+
+      var isKakao = /kakaotalk/i.test(ua);
+      var isAndroid = /android/i.test(ua);
+      var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isOtherInApp = /naver|instagram|fban|fbav|line|band|daumapps|everytimeapp|snapchat|kakaostory/i.test(lowerUa);
+
+      if (!isKakao && !isOtherInApp) return;
+
+      window.__INAPP_INFO__ = {
+        isInApp: true,
+        isKakao: isKakao,
+        isAndroid: isAndroid,
+        isIOS: isIOS
+      };
+
+      var alreadyTried = false;
+      try {
+        var lastTs = Number(sessionStorage.getItem('camp_ext_browser_redirected_ts') || '0');
+        if (lastTs && (Date.now() - lastTs) < 4000) {
+          alreadyTried = true;
+        } else {
+          sessionStorage.setItem('camp_ext_browser_redirected_ts', String(Date.now()));
+        }
+      } catch (e) {}
+
+      if (!alreadyTried) {
+        if (isKakao) {
+          // 카카오톡 공식 외부 브라우저 열기 스킴 (안드로이드 Chrome / 아이폰·아이패드 Safari 즉시 실행)
+          window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+        } else if (isAndroid) {
+          // 네이버·인스타 등 기타 안드로이드 인앱 브라우저 → Google Chrome 실행
+          var cleanUrl = url.replace(/^https?:\/\//i, '');
+          var scheme = /^https:/i.test(url) ? 'https' : 'http';
+          window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=' + scheme + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        }
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background-color: #F4F6FB;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.09) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(244, 63, 94, 0.08) 0px, transparent 40%);
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card-surface {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .seat-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .seat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.16); }
+    @keyframes soft-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+    .dot-pulse { animation: soft-pulse 1.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 카카오톡/인앱 브라우저 잔류 시 크롬·사파리 전환 안내 배너 -->
+  <div id="inapp-browser-banner" class="hidden bg-amber-400 text-amber-950 border-b-2 border-amber-500 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="space-y-0.5 min-w-0">
+        <p class="text-xs sm:text-sm font-extrabold">🚀 카메라·화면공유·학습지 다운로드는 Chrome / Safari에서 가장 안정적입니다.</p>
+        <p id="inapp-browser-guide" class="text-[11px] font-bold text-amber-950/85">자동으로 열리지 않았다면 아래 버튼을 눌러 외부 브라우저로 이동해 주세요.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-inapp-open-ext" onclick="openInExternalBrowser('auto')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">🌐 Chrome / Safari로 바로 열기</button>
+        <button type="button" id="btn-inapp-open-chrome" onclick="openInExternalBrowser('chrome')" class="hidden px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">Chrome 직접 열기</button>
+        <button type="button" onclick="copyCurrentCampUrl()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-amber-950 border border-amber-500/40 text-xs font-extrabold cursor-pointer">📋 주소 복사</button>
+        <button type="button" onclick="dismissInAppBanner()" class="px-2.5 py-2 rounded-xl bg-amber-300/80 hover:bg-amber-300 text-amber-950 text-xs font-bold cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 상단 네비게이션 -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button type="button" onclick="navigateToCampPage('index.html', false)" title="대문(홈)으로 이동" class="group flex items-center gap-2 sm:gap-3 min-w-0 text-left rounded-2xl px-1 py-1 -ml-1 hover:bg-indigo-50/70 active:scale-[0.98] transition cursor-pointer">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 group-hover:shadow-indigo-500/40 transition shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-indigo-700 transition truncate">실시간 화상 · 입출입</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">LIVE STUDY</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <p id="sync-status-text" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold truncate">연결 확인 중...</p>
+          </div>
+        </div>
+      </button>
+
+      <div class="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shrink-0">
+        <button type="button" id="tab-student-btn" onclick="switchMode('student')" class="px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition cursor-pointer whitespace-nowrap">
+          학생 화면
+        </button>
+        <button type="button" id="tab-admin-btn" onclick="toggleAdminAuthBar()" class="px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+          <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span>선생님 관리</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-slate-50/90 border-t border-slate-200/70 px-3 sm:px-6 py-2 overflow-x-auto">
+      <div class="max-w-7xl mx-auto flex items-center gap-1.5">
+        <button type="button" onclick="navigateToCampPage('index.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">🏠 전체 대문</button><button type="button" onclick="navigateToCampPage('live.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs whitespace-nowrap transition cursor-pointer">🎥 실시간 화상·출입</button><button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">📚 월별 일일학습지</button><button type="button" onclick="navigateToCampPage('video.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">🎬 강의 동영상</button><button type="button" onclick="navigateToCampPage('homework.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">📸 과제 제출</button>
+      </div>
+    </div>
+
+    <div id="admin-auth-bar" class="hidden bg-indigo-50/95 border-t border-indigo-100 px-4 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-end gap-2.5">
+        <span class="text-xs font-bold text-indigo-900">선생님 전용 비밀번호</span>
+        <input id="pin-input" type="password" maxlength="30" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-40 sm:w-44 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold tracking-wider text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500" />
+        <button type="button" onclick="verifyAdminPin()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 shadow-sm transition cursor-pointer">입장하기</button>
+        <button type="button" onclick="toggleAdminAuthBar(false)" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 text-xs font-bold hover:bg-slate-50 transition cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="student-view" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- 예약 시간 연동 안내 -->
+    <div id="live-schedule-notice" class="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <p id="live-schedule-notice-text" class="text-xs sm:text-sm font-extrabold text-indigo-950"></p>
+      <span class="text-[11px] font-bold text-indigo-700">이름 입력 후 아래 입장 버튼을 눌러주세요</span>
+    </div>
+
+    <!-- 1. 이름 입력 · 실시간 입장 및 화면공유 (VDO.Ninja 통합) -->
+    <section class="rounded-3xl bg-gradient-to-br from-blue-50/95 via-white to-indigo-50/90 border-2 border-blue-200/90 border-t-4 border-t-blue-600 shadow-lg shadow-blue-500/10 p-5 sm:p-7 space-y-5">
+      <div class="flex items-start gap-3.5">
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center shadow-md shadow-blue-500/30 shrink-0 mt-0.5">01</span>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-lg sm:text-xl font-extrabold text-blue-950 tracking-tight">이름 입력 · 실시간 입장 &amp; 화면공유</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-600 text-white shadow-xs">입·퇴실 자동 기록</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-900/70 mt-1">이름을 입력하고 입장 버튼을 누르면 출입 기록이 자동 저장되면서 선생님 화면에 바로 연결됩니다.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+        <div class="sm:col-span-4">
+          <label class="block text-xs font-extrabold text-blue-900 mb-1.5">학생 이름</label>
+          <input id="stu-name" type="text" placeholder="예: 김민준" onkeydown="if(event.key==='Enter') enterStudyCamp('camera')" class="w-full rounded-2xl border-2 border-blue-200 px-4 py-3 text-sm font-bold bg-white focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 transition" />
+        </div>
+        <div class="sm:col-span-8">
+          <label class="block text-xs font-extrabold text-blue-900 mb-1.5">내 출입 · 학습 상태</label>
+          <div id="stu-assigned-banner" class="w-full rounded-2xl border border-blue-200 bg-blue-100/70 px-4 py-3 text-xs sm:text-sm font-bold text-blue-900 transition">
+            이름을 입력하고 [🎥 카메라 입장] 또는 [🖥️ 화면공유]를 눌러주세요.
+          </div>
+        </div>
+      </div>
+
+      <!-- 핵심 버튼만 깔끔하게 배치 -->
+      <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+        <button type="button" id="btn-stu-enter-cam" onclick="enterStudyCamp('camera')" class="px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md shadow-blue-500/25 hover:-translate-y-0.5 transition inline-flex items-center gap-2 cursor-pointer">
+          <span>🎥 카메라 입장</span>
+        </button>
+
+        <button type="button" id="btn-stu-enter-rear" onclick="enterStudyCamp('rear')" class="px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md shadow-emerald-500/25 hover:-translate-y-0.5 transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span>📷 후면 카메라 (책상·문제지)</span>
+        </button>
+
+        <button type="button" id="btn-stu-enter-screen" onclick="enterStudyCamp('screen')" class="px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-md shadow-slate-900/15 hover:-translate-y-0.5 transition inline-flex items-center gap-1.5 cursor-pointer">
+          <span>🖥️ 화면공유</span>
+        </button>
+
+        <button type="button" onclick="toggleStudentHelp()" id="btn-stu-help" class="px-4 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-sm transition cursor-pointer">🙋 질문 손들기</button>
+
+        <button type="button" id="btn-stu-exit" onclick="exitStudyCamp()" class="hidden px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/20 transition cursor-pointer">🚪 퇴실하기</button>
+      </div>
+
+      <p id="mobile-screen-tip" class="hidden text-[11px] font-semibold text-blue-900/70">📱 스마트폰·아이패드 브라우저에서는 [📷 후면 카메라 (책상·문제지)]로 문제집과 필기를 선명하게 비춰주세요.</p>
+      <p id="checkin-msg" class="text-xs font-bold text-emerald-700 empty:hidden"></p>
+
+      <!-- 내장 VDO.Ninja 학생 송출 화면 -->
+      <div id="student-vdo-box" class="hidden rounded-2xl overflow-hidden bg-slate-950 border-2 border-blue-300 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-900 border-b border-slate-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-white dot-pulse"></span> LIVE 송출 중
+            </span>
+            <span id="student-mode-badge" class="text-xs font-bold text-slate-200 truncate">📹 전면 카메라</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="enterStudyCamp('camera')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white text-[11px] font-bold transition cursor-pointer">📹 전면</button>
+            <button type="button" onclick="enterStudyCamp('rear')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white text-[11px] font-bold transition cursor-pointer">📷 후면</button>
+            <button type="button" id="btn-stu-bar-screen" onclick="enterStudyCamp('screen')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-violet-600 text-slate-200 hover:text-white text-[11px] font-bold transition cursor-pointer">🖥️ 화면공유</button>
+            <button type="button" onclick="reloadStudentVdoStream()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition cursor-pointer">🔄 새로고침</button>
+          </div>
+        </div>
+        <div class="relative w-full aspect-video min-h-[280px] sm:min-h-[380px] bg-black">
+          <iframe id="student-vdo-iframe" title="학생 실시간 송출 화면" allow="camera *; microphone *; display-capture *; autoplay *; fullscreen *; speaker-selection *" allowfullscreen class="w-full h-full border-0 bg-black"></iframe>
+        </div>
+        <div class="px-3.5 py-2 bg-slate-900/95 text-[11px] font-medium text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <span>💡 카메라·화면공유 권한 팝업이 뜨면 <strong>[허용]</strong>을 눌러주세요. 마이크는 화면 아래 아이콘에서 켜고 끌 수 있습니다.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- 질문 손들기 실시간 알림 배너 -->
+    <div id="admin-help-toast" class="hidden sticky top-20 z-30 rounded-2xl bg-amber-400 text-amber-950 border-2 border-amber-500 shadow-xl shadow-amber-500/25 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-xl shrink-0">🔔</span>
+        <p id="admin-help-toast-text" class="text-xs sm:text-sm font-extrabold truncate"></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="admin-help-toast-zoom" onclick="zoomLastHelpSeat()" class="px-3 py-1.5 rounded-xl bg-amber-950 text-white text-xs font-extrabold hover:bg-slate-900 cursor-pointer">화면 확대 보기</button>
+        <button type="button" onclick="dismissAdminHelpToast()" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-amber-950 text-xs font-bold cursor-pointer">확인 ✕</button>
+      </div>
+    </div>
+
+    <!-- 1. 상단 대시보드 컨트롤 바 (핵심 기능만 간결하게) -->
+    <section class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> TEACHER STUDIO · 통합 실시간 관제
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1.5">실시간 학생 화면 · 입출입 기록 · 일일학습지 관리</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-help-sound-toggle" onclick="toggleHelpAlertSound()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">🔔 질문 알림음 ON</button>
+          <button type="button" onclick="toggleKakaoBox()" class="px-4 py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">💬 카톡 초대 링크</button>
+          <button type="button" onclick="changeAdminPin()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">🔑 비밀번호</button>
+        </div>
+      </div>
+
+      <!-- 카카오톡 초대 링크 펼침 박스 (날짜·시간 예약 연동) -->
+      <div id="kakao-box" class="hidden rounded-2xl bg-amber-50/90 border border-amber-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-extrabold text-slate-900">💬 화상 수업 시간 설정 &amp; 카카오톡 초대</h4>
+          <button type="button" onclick="toggleKakaoBox(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">닫기 ✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-white/80 rounded-xl p-3 border border-amber-200/80">
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">수업 날짜</label>
+            <input id="kakao-sched-date" type="date" onchange="saveLiveScheduleFromAdmin()" class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">시작 시각</label>
+            <input id="kakao-sched-time" type="time" onchange="saveLiveScheduleFromAdmin()" class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">수업 제목 / 안내</label>
+            <input id="kakao-sched-title" type="text" placeholder="예: 저녁 자기주도학습 화상" oninput="syncKakaoScheduleInputs(true)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="sm:col-span-2 flex flex-col justify-end">
+            <button type="button" onclick="saveLiveScheduleFromAdmin()" class="w-full py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">시간 저장</button>
+          </div>
+          <div class="sm:col-span-12 flex items-center justify-between pt-0.5">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+              <input id="kakao-sched-enabled" type="checkbox" checked onchange="saveLiveScheduleFromAdmin()" class="rounded border-amber-400 text-indigo-600 focus:ring-indigo-500" />
+              <span>초대 문구에 예약 날짜·시간 포함하기</span>
+            </label>
+          </div>
+        </div>
+
+        <textarea id="kakao-invite-text" rows="4" readonly onclick="this.select()" class="w-full rounded-xl border border-amber-200 p-3 text-xs sm:text-sm leading-relaxed bg-white font-bold text-slate-900 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyKakaoInvite()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer">📋 초대 문구 복사하기</button>
+          <button type="button" onclick="launchKakaoApp()" class="px-4 py-2 rounded-xl bg-[#FEE500] text-[#191919] text-xs font-extrabold hover:bg-[#f5dc00] cursor-pointer">💬 카카오톡 앱 열기</button>
+          <span id="kakao-copy-msg" class="text-xs font-bold text-emerald-600"></span>
+        </div>
+      </div>
+
+      <!-- KPI 요약 통계 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 text-center">
+          <p class="text-[11px] font-bold text-slate-500">배정 좌석</p>
+          <p id="stat-active" class="text-lg font-extrabold text-indigo-600 mt-0.5 tabular-nums">0 / 20</p>
+        </div>
+        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-3 text-center">
+          <p class="text-[11px] font-bold text-emerald-700">실시간 영상</p>
+          <p id="stat-live" class="text-lg font-extrabold text-emerald-600 mt-0.5 tabular-nums">0명</p>
+        </div>
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3 text-center">
+          <p class="text-[11px] font-bold text-amber-700">질문 요청</p>
+          <p id="stat-help" class="text-lg font-extrabold text-amber-600 mt-0.5 tabular-nums">0명</p>
+        </div>
+        <div class="rounded-2xl bg-rose-50/70 border border-rose-200/70 p-3 text-center">
+          <p class="text-[11px] font-bold text-rose-700">제출 자료</p>
+          <p id="stat-subs" class="text-lg font-extrabold text-rose-600 mt-0.5 tabular-nums">0건</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 선생님 수동 좌석 수정 패널 -->
+    <section id="seat-assign-panel" class="hidden bg-indigo-50/95 rounded-3xl p-5 sm:p-6 border-2 border-indigo-300 shadow-lg space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="assign-panel-title" class="text-base sm:text-lg font-extrabold text-indigo-950">좌석 설정</h3>
+        <button type="button" onclick="closeAssignPanel()" class="px-3 py-1 rounded-xl bg-white text-slate-600 text-xs font-bold border border-slate-200 hover:bg-slate-50 cursor-pointer">닫기 ✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">학생 이름</label>
+          <input id="assign-student-name" type="text" placeholder="예: 김민준 (비우면 좌석 해제)" class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">기기 구분</label>
+          <select id="assign-device" class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-indigo-500">
+            <option value="전면 카메라">📹 전면 카메라</option>
+            <option value="후면 카메라 (책상)">📷 후면 카메라 (책상)</option>
+            <option value="화면공유">🖥️ 화면공유</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">학습 상태</label>
+          <select id="assign-status" class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-indigo-500">
+            <option value="열공 중">🔥 열공 중</option>
+            <option value="화면공유 중">🖥️ 화면공유 중</option>
+            <option value="잠시 휴식">☕ 잠시 휴식</option>
+            <option value="질문 있어요">🙋 질문 있어요</option>
+            <option value="퇴실 완료">🚪 퇴실 완료</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="clearSingleSeat()" class="px-4 py-2.5 rounded-xl bg-white text-rose-600 border border-rose-200 text-xs font-bold hover:bg-rose-50 cursor-pointer">이 좌석 비우기</button>
+        <button type="button" onclick="saveSeatAssignment()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 shadow-sm cursor-pointer">저장</button>
+      </div>
+    </section>
+
+    <!-- 확대 보기 패널 (VDO.Ninja HD 크게 보기 · 회전 · 돋보기) -->
+    <section id="seat-zoom-box" class="hidden bg-slate-950 text-white rounded-3xl p-4 sm:p-6 shadow-2xl border border-slate-800 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shrink-0">● LIVE 확대 보기</span>
+          <span id="zoom-title" class="text-base sm:text-lg font-extrabold truncate"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <div class="inline-flex items-center rounded-xl bg-slate-900 border border-slate-700 p-0.5 text-[11px] font-bold">
+            <button type="button" id="btn-zoom-scale-1" onclick="setZoomScale(1)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white cursor-pointer">100%</button>
+            <button type="button" id="btn-zoom-scale-15" onclick="setZoomScale(1.5)" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer">150%</button>
+            <button type="button" id="btn-zoom-scale-2" onclick="setZoomScale(2)" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer">200%</button>
+          </div>
+          <button type="button" id="btn-zoom-flip180" onclick="flipZoomedSeat180()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">↕ 180° 바로잡기</button>
+          <button type="button" id="btn-zoom-rotate" onclick="rotateZoomedSeat()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">↻ 90° 회전</button>
+          <button type="button" onclick="reloadZoomedSeatStream()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">🔄 다시 연결</button>
+          <button type="button" onclick="toggleZoomFullscreen()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">⛶ 전체화면</button>
+          <button type="button" onclick="closeZoomSeat()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">닫기 ✕</button>
+        </div>
+      </div>
+      <div id="zoom-stage-container" class="relative w-full h-[68vh] max-h-[760px] min-h-[340px] mx-auto bg-black rounded-2xl overflow-auto flex items-center justify-center border border-slate-800">
+        <div id="zoom-iframe-wrap" class="w-full h-full flex items-center justify-center transition-transform duration-150">
+          <iframe id="zoom-vdo-iframe" title="학생 확대 실시간 화면" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full h-full border-0 bg-black"></iframe>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400 text-center">확대 화면에서는 학생 마이크 소리가 자동으로 켜집니다. 문제지 글씨가 작으면 <strong>150% · 200%</strong> 또는 <strong>⛶ 전체화면</strong>을 눌러주세요.</p>
+    </section>
+
+    <!-- 2. 실시간 학생 화면 관제판 (VDO.Ninja 자동 바둑판) -->
+    <section class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📺 실시간 학생 화면 (자동 연결 · 최대 20석)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">학생이 입장하면 영상과 화면공유가 자동으로 열립니다. 카드의 <strong>🔍 크게 보기</strong>를 누르면 전체 크기로 확인합니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs font-bold">
+            <button type="button" id="btn-grid-active-only" onclick="setAdminSeatViewMode('active')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white cursor-pointer">입실 학생만</button>
+            <button type="button" id="btn-grid-all-seats" onclick="setAdminSeatViewMode('all')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">전체 20석</button>
+          </div>
+          <button type="button" onclick="reloadAllTeacherStreams()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 transition cursor-pointer">🔄 영상 새로고침</button>
+          <button type="button" onclick="resetAllSeats()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-xs font-bold text-slate-500 hover:text-rose-600 transition cursor-pointer">좌석 초기화</button>
+        </div>
+      </div>
+
+      <div id="seats-empty-notice" class="hidden rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 py-12 px-4 text-center space-y-1.5">
+        <p class="text-2xl">📺</p>
+        <p class="text-sm font-extrabold text-slate-700">현재 실시간 입장 중인 학생이 없습니다.</p>
+        <p class="text-xs text-slate-500">학생이 이름을 입력하고 <strong>[🎥 카메라 입장]</strong> 또는 <strong>[🖥️ 화면공유]</strong>를 누르면 이 화면에 바로 나타납니다.</p>
+      </div>
+
+      <div id="seats-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. 학생별 날짜 · 요일별 입·퇴실 시간 기록부 -->
+    <section class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📋 학생별 날짜 · 요일별 입·퇴실 시간 기록부</h3>
+          <p class="text-xs text-slate-500 mt-0.5">학생별로 날짜·요일별 몇 시부터 몇 시까지 들어왔는지 자동 기록됩니다. 학생 이름을 눌러 개별 내역을 확인하세요.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportAttendanceCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-extrabold text-emerald-700 border border-emerald-200 transition cursor-pointer">📥 엑셀(CSV) 저장</button>
+          <button type="button" onclick="clearAttendanceLogs()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-xs font-bold text-slate-500 hover:text-rose-600 transition cursor-pointer">기록 초기화</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+        <div id="attendance-student-filter" class="flex flex-wrap items-center gap-1.5"></div>
+        <input id="attendance-search-input" type="text" oninput="renderAttendanceLogs()" placeholder="학생 이름 또는 날짜(2026-12-04) 검색" class="sm:w-64 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div id="attendance-student-summary" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-indigo-950"></div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200/80">
+              <th class="py-2.5 px-3.5 font-extrabold">학생 이름</th>
+              <th class="py-2.5 px-3.5 font-extrabold">날짜</th>
+              <th class="py-2.5 px-3.5 font-extrabold">요일</th>
+              <th class="py-2.5 px-3.5 font-extrabold">입실 ~ 퇴실 시간</th>
+              <th class="py-2.5 px-3.5 font-extrabold">체류 시간</th>
+              <th class="py-2.5 px-3.5 font-extrabold">좌석</th>
+              <th class="py-2.5 px-3.5 font-extrabold">상태</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-log-body" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-[11px] font-medium text-slate-400">
+    자기주도학습 캠프 · 실시간 스마트 스터디룸
+  </footer>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyA9wCGeevLAsTBuEYfvl748c6djrXT4F6Q",
+      authDomain: "selfstudy-e20c2.firebaseapp.com",
+      databaseURL: "https://selfstudy-e20c2-default-rtdb.firebaseio.com",
+      projectId: "selfstudy-e20c2",
+      storageBucket: "selfstudy-e20c2.firebasestorage.app",
+      messagingSenderId: "706705932503",
+      appId: "1:706705932503:web:322bc272d51a81fb03f092"
+    };
+
+    var ROOM_PATH = 'studyRoomMain/v3';
+    var FILE_BLOB_PATH = 'studyRoomFiles/v3';
+    var LOCAL_KEY = 'self_study_lab_teacher_seat_v3';
+    var TIMER_KEY = 'self_study_timer_state_v1';
+    var HELP_SOUND_KEY = 'self_study_help_sound_v1';
+    var SEAT_ROTATION_KEY = 'self_study_seat_rotations_v1';
+    var STUDENT_NAME_KEY = 'self_study_student_name_v1';
+
+    var WEEK_DAYS_MON_FIRST = ['월', '화', '수', '목', '금', '토', '일'];
+
+    function createEmptySeat(seatNum) {
+      return {
+        seat: seatNum, name: '', device: '전면 카메라', status: '빈 좌석',
+        time: '', dateStr: '', dayOfWeek: '',
+        joinTime: '', joinTimestamp: null, exitTime: '', exitTimestamp: null,
+        live: false, streamId: '', streamMode: 'camera',
+        sessionId: '', logId: '', helpTimestamp: null
+      };
+    }
+
+    var defaultState = {
+      pin: '1234',
+      seats: Array.from({ length: 20 }, function(_, i) { return createEmptySeat(i + 1); }),
+      pdfs: [],
+      videos: [],
+      submissions: [],
+      attendanceLogs: {},
+      liveSchedule: null
+    };
+
+    var state = JSON.parse(JSON.stringify(defaultState));
+    var db = null, roomRef = null, isFirebaseReady = false;
+    var currentMode = 'student', editingSeatNum = null;
+
+    var currentBroadcastSeat = null, currentSessionId = null, currentLogId = null;
+    var currentStreamId = '', currentStreamMode = 'camera', isStudentEntered = false;
+    var studentSeatDisconnect = null, studentLogDisconnect = null;
+    var isConnectedWatcherBound = false;
+    var studentWakeLock = null;
+
+    var adminSeatViewMode = 'active';
+    var unmutedSeats = {};
+    var seatRotations = {};
+    var zoomedSeatNum = null;
+    var zoomScaleLevel = 1;
+
+    var pendingSubFile = null, activeDetailId = null;
+    var timerState = { elapsedMs: 0, running: false, startedAt: null };
+
+    var initToday = new Date();
+    var initTodayYmd = formatDateYMD(initToday);
+
+    var studentCalYear = initToday.getFullYear();
+    var studentCalMonth = initToday.getMonth() + 1;
+    var selectedStudentCalDate = initTodayYmd;
+    var selectedStudentCalGrade = 'ALL';
+
+    var adminCalYear = initToday.getFullYear();
+    var adminCalMonth = initToday.getMonth() + 1;
+    var selectedAdminCalDate = initTodayYmd;
+    var selectedUploadGrade = '고1';
+    var pwIssueMode = 'unified';
+    var pdfUploadSource = 'file';
+    var adminPdfViewMode = 'selectedDate';
+    var pendingDownloadPdfId = null;
+    var inMemoryPdfBlobs = {};
+    var MAX_DIRECT_PDF_BYTES = 25 * 1024 * 1024;
+    var PDF_CHUNK_CHAR_SIZE = 1800000;
+    var isMigratingLegacyPdfs = false;
+    var hideLegacyBanner = false;
+
+    var selectedAttendanceStudent = 'ALL';
+    var selectedStudentVideoGrade = 'ALL';
+    var selectedAdminVideoGrade = '전체';
+    var videoPwMode = 'auto';
+    var pendingPlayVideoId = null;
+    var helpAudioCtx = null;
+    var helpSoundEnabled = true;
+    var hasInitializedHelpWatch = false;
+    var prevSeatHelpMap = {};
+    var lastHelpSeatNum = null;
+    var adminHelpToastTimer = null;
+    var BASE_PAGE_TITLE = '자기주도학습 캠프 · 실시간 스마트 스터디룸';
+
+    function getSharedStudentName() {
+      try {
+        var params = new URLSearchParams(window.location.search || '');
+        var qName = (params.get('name') || '').trim();
+        if (qName) {
+          localStorage.setItem(STUDENT_NAME_KEY, qName);
+          return qName;
+        }
+      } catch (e) {}
+      try {
+        return (localStorage.getItem(STUDENT_NAME_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setSharedStudentName(name) {
+      var trimmed = String(name || '').trim();
+      try {
+        if (trimmed) localStorage.setItem(STUDENT_NAME_KEY, trimmed);
+        else localStorage.removeItem(STUDENT_NAME_KEY);
+      } catch (e) {}
+    }
+
+    function buildPageUrl(pageFile) {
+      var name = getSharedStudentName();
+      var qs = [];
+      if (name) qs.push('name=' + encodeURIComponent(name));
+      if (currentMode === 'admin') qs.push('admin=1');
+      return qs.length ? (pageFile + '?' + qs.join('&')) : pageFile;
+    }
+
+    function navigateToCampPage(pageFile, newTab) {
+      var target = buildPageUrl(pageFile);
+      if (newTab) {
+        window.open(target, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = target;
+      }
+    }
+
+    function checkAutoAdminFromUrl() {
+      try {
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('admin') === '1' && sessionStorage.getItem('self_study_admin_authed') === '1') {
+          switchMode('admin');
+        }
+      } catch (e) {}
+    }
+    function parseVideoLink(rawUrl) {
+      var trimmed = String(rawUrl || '').trim();
+      return trimmed ? { provider: '링크', playType: 'iframe', originalUrl: trimmed, embedUrl: trimmed } : null;
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatDateYMD(date) {
+      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+
+    function parseYMD(ymd) {
+      var parts = String(ymd || '').split('-');
+      if (parts.length !== 3) return new Date();
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+
+    function getKoreanDayName(date) {
+      var idx = (date.getDay() + 6) % 7;
+      return WEEK_DAYS_MON_FIRST[idx];
+    }
+
+    function formatKoreanDateWithDay(ymd) {
+      var d = parseYMD(ymd);
+      return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + getKoreanDayName(d) + '요일)';
+    }
+
+    function formatAmPmTime(date) {
+      var h24 = date.getHours();
+      var ampm = h24 >= 12 ? 'PM' : 'AM';
+      var h12 = h24 % 12 || 12;
+      return ampm + ' ' + String(h12).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0') + ':' + String(date.getSeconds()).padStart(2, '0');
+    }
+
+    function formatAmPmShort(date) {
+      var h24 = date.getHours();
+      var ampm = h24 >= 12 ? 'PM' : 'AM';
+      var h12 = h24 % 12 || 12;
+      return ampm + ' ' + String(h12).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+    }
+
+    function formatDuration(ms) {
+      var totalSec = Math.max(0, Math.floor(ms / 1000));
+      var h = Math.floor(totalSec / 3600);
+      var m = Math.floor((totalSec % 3600) / 60);
+      var s = totalSec % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function formatDurationKorean(ms) {
+      var totalSec = Math.max(0, Math.floor(ms / 1000));
+      var h = Math.floor(totalSec / 3600);
+      var m = Math.floor((totalSec % 3600) / 60);
+      var s = totalSec % 60;
+      if (h > 0) return h + '시간 ' + String(m).padStart(2, '0') + '분';
+      if (m > 0) return m + '분 ' + String(s).padStart(2, '0') + '초';
+      return s + '초';
+    }
+
+    function resolveTimeDisplay(timeStr, timestampVal, shortForm) {
+      if (timeStr) return shortForm ? timeStr.slice(0, 8) : timeStr;
+      if (typeof timestampVal === 'number' && timestampVal > 0) {
+        var d = new Date(timestampVal);
+        return shortForm ? formatAmPmShort(d) : formatAmPmTime(d);
+      }
+      return '';
+    }
+
+    function resolveLogDateAndDay(log) {
+      if (log.dateStr && log.dayOfWeek) {
+        return { dateStr: log.dateStr, dayOfWeek: log.dayOfWeek };
+      }
+      var ts = Number(log.joinTimestamp) || 0;
+      var d = ts > 0 ? new Date(ts) : new Date();
+      return {
+        dateStr: log.dateStr || formatDateYMD(d),
+        dayOfWeek: log.dayOfWeek || getKoreanDayName(d)
+      };
+    }
+
+    function generateRandomPassword() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function getGradeBadgeStyle(grade) {
+      if (grade === '고1') return 'bg-sky-100 text-sky-800 border border-sky-200';
+      if (grade === '고2') return 'bg-indigo-100 text-indigo-800 border border-indigo-200';
+      if (grade === '고3') return 'bg-rose-100 text-rose-800 border border-rose-200';
+      return 'bg-slate-100 text-slate-700 border border-slate-200';
+    }
+
+    /* ---------- 학습 타이머 & AM/PM 시계 ---------- */
+    function loadTimerState() {
+      try {
+        var saved = localStorage.getItem(TIMER_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          timerState = {
+            elapsedMs: Number(parsed.elapsedMs) || 0,
+            running: Boolean(parsed.running),
+            startedAt: parsed.startedAt ? Number(parsed.startedAt) : null
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveTimerState() {
+      try { localStorage.setItem(TIMER_KEY, JSON.stringify(timerState)); } catch (e) {}
+    }
+
+    function getElapsedMs() {
+      return timerState.running && timerState.startedAt
+        ? timerState.elapsedMs + (Date.now() - timerState.startedAt)
+        : timerState.elapsedMs;
+    }
+
+    function renderTimerUi() {
+      var displayEl = document.getElementById('study-timer-display');
+      var dotEl = document.getElementById('timer-status-dot');
+      var labelEl = document.getElementById('timer-status-label');
+      var startBtn = document.getElementById('btn-timer-start');
+      var pauseBtn = document.getElementById('btn-timer-pause');
+      var elapsed = getElapsedMs();
+
+      if (displayEl) displayEl.textContent = formatDuration(elapsed);
+      if (!dotEl || !labelEl || !startBtn || !pauseBtn) return;
+
+      if (timerState.running) {
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-300 dot-pulse';
+        labelEl.textContent = '측정 중';
+        labelEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100';
+        startBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white/20 text-white/75 text-[11px] font-extrabold transition cursor-pointer';
+        pauseBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm transition cursor-pointer';
+      } else {
+        dotEl.className = 'w-2 h-2 rounded-full ' + (elapsed > 0 ? 'bg-amber-300' : 'bg-white/40');
+        labelEl.textContent = elapsed > 0 ? '일시정지' : '대기 중';
+        labelEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (elapsed > 0 ? 'bg-amber-400/25 text-amber-100' : 'bg-white/15 text-indigo-100');
+        startBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm transition cursor-pointer';
+        pauseBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white/15 text-white/80 hover:bg-white/25 text-[11px] font-extrabold transition cursor-pointer';
+      }
+    }
+
+    function startStudyTimer() {
+      if (timerState.running) return;
+      timerState.running = true;
+      timerState.startedAt = Date.now();
+      saveTimerState();
+      renderTimerUi();
+    }
+
+    function pauseStudyTimer() {
+      if (!timerState.running) return;
+      timerState.elapsedMs = getElapsedMs();
+      timerState.running = false;
+      timerState.startedAt = null;
+      saveTimerState();
+      renderTimerUi();
+    }
+
+    function resetStudyTimer() {
+      timerState = { elapsedMs: 0, running: false, startedAt: null };
+      saveTimerState();
+      renderTimerUi();
+    }
+
+    function startClockAndTimer() {
+      loadTimerState();
+      var clockEl = document.getElementById('live-clock');
+      function tick() {
+        if (clockEl) clockEl.textContent = formatAmPmTime(new Date());
+        renderTimerUi();
+      }
+      tick();
+      setInterval(tick, 500);
+    }
+
+    function normalizeState(raw) {
+      var merged = Object.assign({}, defaultState, raw || {});
+      merged.seats = Array.from({ length: 20 }, function(_, i) {
+        var s = (raw && raw.seats && raw.seats[i]) ? raw.seats[i] : {};
+        return {
+          seat: i + 1,
+          name: s.name || '',
+          device: s.device || '노트북 웹캠',
+          status: s.status || (s.name ? '열공 중' : '빈 좌석'),
+          time: s.time || '',
+          dateStr: s.dateStr || '',
+          dayOfWeek: s.dayOfWeek || '',
+          joinTime: s.joinTime || '',
+          joinTimestamp: s.joinTimestamp || null,
+          exitTime: s.exitTime || '',
+          exitTimestamp: s.exitTimestamp || null,
+          live: Boolean(s.live),
+          streamId: s.streamId || '',
+          streamMode: s.streamMode || 'camera',
+          sessionId: s.sessionId || '',
+          logId: s.logId || '',
+          helpTimestamp: s.helpTimestamp ? Number(s.helpTimestamp) : null
+        };
+      });
+      var rawPdfsSource = (raw && raw.pdfs && typeof raw.pdfs === 'object') ? raw.pdfs : {};
+      var parsedPdfs = [];
+      Object.keys(rawPdfsSource).forEach(function(fbKey, idx) {
+        var p = rawPdfsSource[fbKey];
+        if (!p || typeof p !== 'object') return;
+        var numId = Number(p.id) || (Date.now() + idx);
+        var fallbackDate = new Date(numId);
+        var ymd = p.dateStr || formatDateYMD(fallbackDate);
+        var dObj = parseYMD(ymd);
+        var extUrl = p.externalUrl || '';
+        var inlineData = typeof p.dataUrl === 'string' ? p.dataUrl : '';
+        var sType = extUrl ? 'link' : (inlineData ? 'inline' : (p.storageType || 'split'));
+        var estSize = Number(p.fileSize) || 0;
+        if (!estSize && inlineData) {
+          estSize = estimateDataUrlBytes(inlineData);
+        }
+        parsedPdfs.push({
+          _fbKey: fbKey,
+          id: numId,
+          dateStr: ymd,
+          month: p.month || ymd.slice(0, 7),
+          dayOfWeek: p.dayOfWeek || getKoreanDayName(dObj),
+          grade: p.grade || '고1',
+          password: (p.password !== undefined && p.password !== null) ? String(p.password) : generateRandomPassword(),
+          name: p.name || '학습지.pdf',
+          uploadedAt: p.uploadedAt || p.date || '',
+          storageType: sType,
+          fileSize: estSize,
+          chunkCount: Number(p.chunkCount) || 0,
+          externalUrl: extUrl,
+          downloadUrl: p.downloadUrl || extUrl,
+          linkProvider: p.linkProvider || (extUrl ? '외부 링크' : ''),
+          dataUrl: inlineData
+        });
+      });
+      parsedPdfs.sort(function(a, b) {
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+      merged.pdfs = parsedPdfs;
+      var rawVideos = Array.isArray(merged.videos) ? merged.videos : Object.values(merged.videos || {});
+      merged.videos = rawVideos.map(function(v) {
+        var parsed = parseVideoLink(v.url || v.embedUrl || '');
+        return {
+          id: v.id || Date.now(),
+          grade: v.grade || '전체',
+          title: v.title || '강의 동영상',
+          url: v.url || '',
+          embedUrl: v.embedUrl || (parsed ? parsed.embedUrl : ''),
+          provider: v.provider || (parsed ? parsed.provider : '링크'),
+          playType: v.playType || (parsed ? parsed.playType : 'iframe'),
+          password: v.password || '',
+          dateStr: v.dateStr || formatDateYMD(new Date())
+        };
+      });
+      merged.submissions = Array.isArray(merged.submissions) ? merged.submissions : Object.values(merged.submissions || {});
+      merged.attendanceLogs = (raw && raw.attendanceLogs && typeof raw.attendanceLogs === 'object') ? raw.attendanceLogs : {};
+      merged.liveSchedule = normalizeLiveSchedule(raw && raw.liveSchedule);
+      return merged;
+    }
+
+    function getPdfList() {
+      return Array.isArray(state.pdfs) ? state.pdfs : [];
+    }
+
+    function estimateDataUrlBytes(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return 0;
+      var commaIdx = dataUrl.indexOf(',');
+      var payload = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+      return Math.max(0, Math.round(payload.length * 0.75));
+    }
+
+    function serializePdfForDb(p, omitDataUrl) {
+      var obj = {
+        id: Number(p.id) || Date.now(),
+        dateStr: p.dateStr || formatDateYMD(new Date()),
+        month: p.month || String(p.dateStr || '').slice(0, 7),
+        dayOfWeek: p.dayOfWeek || '',
+        grade: p.grade || '고1',
+        password: (p.password !== undefined && p.password !== null) ? String(p.password) : '',
+        name: p.name || '학습지.pdf',
+        uploadedAt: p.uploadedAt || '',
+        storageType: p.storageType || 'split',
+        fileSize: Number(p.fileSize) || 0,
+        chunkCount: Number(p.chunkCount) || 0,
+        externalUrl: p.externalUrl || '',
+        downloadUrl: p.downloadUrl || '',
+        linkProvider: p.linkProvider || ''
+      };
+      if (!omitDataUrl && p.dataUrl) {
+        obj.dataUrl = p.dataUrl;
+      }
+      return obj;
+    }
+
+    function saveLocalBackup() {
+      try {
+        var pdfMap = {};
+        getPdfList().forEach(function(p) {
+          var key = p._fbKey || ('pdf_' + p.id);
+          pdfMap[key] = serializePdfForDb(p, p.storageType === 'split');
+        });
+        var lightState = Object.assign({}, state, { pdfs: pdfMap });
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(lightState));
+      } catch (e) {
+        try {
+          var minPdfMap = {};
+          getPdfList().forEach(function(p) {
+            var key = p._fbKey || ('pdf_' + p.id);
+            minPdfMap[key] = serializePdfForDb(p, true);
+          });
+          var minimalState = Object.assign({}, state, {
+            pdfs: minPdfMap,
+            submissions: []
+          });
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(minimalState));
+        } catch (e2) {}
+      }
+    }
+
+    function saveField(field, value) {
+      state[field] = value;
+      saveLocalBackup();
+      if (isFirebaseReady && db) {
+        db.ref(ROOM_PATH + '/' + field).set(value).catch(function(err) { alert('저장 오류: ' + err.message); });
+      }
+      renderAll();
+    }
+
+    function saveSingleSeatData(seatNum, seatObj) {
+      state.seats[seatNum - 1] = seatObj;
+      saveLocalBackup();
+      if (isFirebaseReady && db) {
+        db.ref(ROOM_PATH + '/seats/' + (seatNum - 1)).set(seatObj).catch(function(err) { alert('좌석 저장 오류: ' + err.message); });
+      }
+      renderAll();
+    }
+    function loadHelpSoundPref() {
+      try {
+        var saved = localStorage.getItem(HELP_SOUND_KEY);
+        if (saved === '0') helpSoundEnabled = false;
+        else helpSoundEnabled = true;
+      } catch (e) {}
+      renderHelpSoundToggleBtn();
+    }
+
+    function renderHelpSoundToggleBtn() {
+      var btn = document.getElementById('btn-help-sound-toggle');
+      if (!btn) return;
+      if (helpSoundEnabled) {
+        btn.textContent = '🔔 질문 알림음 ON';
+        btn.className = 'px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer';
+      } else {
+        btn.textContent = '🔕 질문 알림음 OFF';
+        btn.className = 'px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer';
+      }
+    }
+
+    function unlockAlertAudio() {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!helpAudioCtx) helpAudioCtx = new AudioCtx();
+        if (helpAudioCtx.state === 'suspended') {
+          helpAudioCtx.resume().catch(function() {});
+        }
+        return helpAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playToneNote(ctx, freq, startTime, duration, volume) {
+      var osc = ctx.createOscillator();
+      var oscHarm = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var gainHarm = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      oscHarm.type = 'triangle';
+      oscHarm.frequency.setValueAtTime(freq * 2, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      gainHarm.gain.setValueAtTime(0.0001, startTime);
+      gainHarm.gain.exponentialRampToValueAtTime(volume * 0.18, startTime + 0.015);
+      gainHarm.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.7);
+
+      osc.connect(gain);
+      oscHarm.connect(gainHarm);
+      gain.connect(ctx.destination);
+      gainHarm.connect(ctx.destination);
+
+      osc.start(startTime);
+      oscHarm.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+      oscHarm.stop(startTime + duration + 0.02);
+    }
+
+    function playHelpAlertSound(kind) {
+      var ctx = unlockAlertAudio();
+      if (!ctx) return;
+      var run = function() {
+        try {
+          var now = ctx.currentTime + 0.02;
+          if (kind === 'student') {
+            // 학생 손들기 확인음: 맑은 2음 "딩~동!"
+            playToneNote(ctx, 880.0, now, 0.24, 0.24);
+            playToneNote(ctx, 1174.66, now + 0.14, 0.36, 0.26);
+          } else {
+            // 선생님 알림음: 또렷한 교실 차임벨 "딩~동~ 딩~동!"
+            playToneNote(ctx, 1046.5, now, 0.26, 0.32);
+            playToneNote(ctx, 783.99, now + 0.16, 0.32, 0.30);
+            playToneNote(ctx, 1046.5, now + 0.48, 0.26, 0.32);
+            playToneNote(ctx, 1318.51, now + 0.64, 0.46, 0.34);
+          }
+        } catch (e) {}
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(run).catch(function() {});
+      } else {
+        run();
+      }
+    }
+
+    function toggleHelpAlertSound() {
+      helpSoundEnabled = !helpSoundEnabled;
+      try { localStorage.setItem(HELP_SOUND_KEY, helpSoundEnabled ? '1' : '0'); } catch (e) {}
+      renderHelpSoundToggleBtn();
+      if (helpSoundEnabled) {
+        playHelpAlertSound('teacher');
+      }
+    }
+
+    function showAdminHelpToast(raisedSeats) {
+      if (!raisedSeats || raisedSeats.length === 0) return;
+      var lastSeat = raisedSeats[raisedSeats.length - 1];
+      lastHelpSeatNum = lastSeat.seat;
+      var toast = document.getElementById('admin-help-toast');
+      var textEl = document.getElementById('admin-help-toast-text');
+      if (!toast || !textEl) return;
+
+      var names = raisedSeats.map(function(s) {
+        return 'NO.' + s.seat + ' ' + (s.name || '학생');
+      }).join(', ');
+      textEl.textContent = '🙋 ' + names + ' 학생이 질문 손을 들었습니다!';
+      toast.classList.remove('hidden');
+
+      if (adminHelpToastTimer) clearTimeout(adminHelpToastTimer);
+      adminHelpToastTimer = setTimeout(function() {
+        toast.classList.add('hidden');
+      }, 15000);
+    }
+
+    function dismissAdminHelpToast() {
+      var toast = document.getElementById('admin-help-toast');
+      if (toast) toast.classList.add('hidden');
+      if (adminHelpToastTimer) {
+        clearTimeout(adminHelpToastTimer);
+        adminHelpToastTimer = null;
+      }
+    }
+
+    function zoomLastHelpSeat() {
+      dismissAdminHelpToast();
+      if (lastHelpSeatNum) zoomSeat(lastHelpSeatNum);
+    }
+
+    function checkHelpAlertChanges(seatsList) {
+      var list = Array.isArray(seatsList) ? seatsList : [];
+      var newlyRaised = [];
+
+      list.forEach(function(s) {
+        var num = s.seat;
+        var isAsking = s.status === '질문 있어요';
+        var ts = Number(s.helpTimestamp) || 0;
+        var prev = prevSeatHelpMap[num];
+
+        if (hasInitializedHelpWatch && isAsking) {
+          if (!prev || !prev.asking || (ts > 0 && ts !== prev.ts)) {
+            newlyRaised.push(s);
+          }
+        }
+        prevSeatHelpMap[num] = { asking: isAsking, ts: ts };
+      });
+
+      if (!hasInitializedHelpWatch) {
+        hasInitializedHelpWatch = true;
+        return;
+      }
+
+      if (newlyRaised.length > 0 && currentMode === 'admin') {
+        showAdminHelpToast(newlyRaised);
+        if (helpSoundEnabled) {
+          playHelpAlertSound('teacher');
+        }
+      }
+    }
+    function initFirebase() {
+      var saved = localStorage.getItem(LOCAL_KEY);
+      if (saved) {
+        try { state = normalizeState(JSON.parse(saved)); } catch (e) {}
+      }
+      renderAll();
+
+      if (typeof firebase === 'undefined') {
+        var offlineEl = document.getElementById('sync-status-text');
+        if (offlineEl) offlineEl.textContent = '오프라인 로컬 모드';
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+        roomRef = db.ref(ROOM_PATH);
+        isFirebaseReady = true;
+
+        var statusDot = document.getElementById('sync-status-dot');
+        var statusEl = document.getElementById('sync-status-text');
+        if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 dot-pulse shrink-0';
+        if (statusEl) {
+          statusEl.textContent = '실시간 동기화 연결됨';
+          statusEl.className = 'text-[11px] text-emerald-600 font-bold truncate';
+        }
+
+        roomRef.on('value', function(snapshot) {
+          var val = snapshot.val();
+          if (val) {
+            state = normalizeState(val);
+            saveLocalBackup();
+          } else {
+            roomRef.set(defaultState);
+            state = normalizeState(defaultState);
+          }
+          checkHelpAlertChanges(state.seats);
+          renderAll();
+        });
+      } catch (e) {
+        var errEl = document.getElementById('sync-status-text');
+        if (errEl) errEl.textContent = '로컬 모드 (' + e.message + ')';
+      }
+    }
+    /* ---------- VDO.Ninja URL 빌더 & 스트림 ID 생성 ---------- */
+    function generateVdoStreamId(seatNum) {
+      // VDO.Ninja는 영문 소문자+숫자만 안전하게 유지함
+      var t = Date.now().toString(36).slice(-5);
+      var r = Math.random().toString(36).replace(/[^a-z0-9]/g, '').slice(0, 4);
+      return 'sc' + seatNum + t + r;
+    }
+
+    function getModeLabel(mode) {
+      if (mode === 'screen') return '화면공유';
+      if (mode === 'rear') return '후면 카메라 (책상)';
+      return '전면 카메라';
+    }
+
+    function getModeBadgeText(mode) {
+      if (mode === 'screen') return '🖥️ 화면공유';
+      if (mode === 'rear') return '📷 후면 카메라 (책상·문제지)';
+      return '📹 전면 카메라';
+    }
+
+    function buildStudentVdoPushUrl(streamId, studentName, mode) {
+      var safeLabel = encodeURIComponent(String(studentName || '학생').trim());
+      var base = 'https://vdo.ninja/?push=' + encodeURIComponent(streamId) + '&label=' + safeLabel + '&autostart&mute&noheader';
+      if (mode === 'screen') {
+        return base + '&screenshare&quality=1';
+      }
+      if (mode === 'rear') {
+        return base + '&webcam&facingmode=environment&nomirror&quality=1';
+      }
+      return base + '&webcam&facingmode=user&quality=2';
+    }
+
+    function buildTeacherVdoViewUrl(streamId, muted, cacheBust) {
+      var url = 'https://vdo.ninja/?view=' + encodeURIComponent(streamId) + '&solo&autoplay&cleanoutput&noheader&transparent';
+      if (muted) url += '&muted';
+      if (cacheBust) url += '&cb=' + cacheBust;
+      return url;
+    }
+
+    function releaseStudentWakeLock() {
+      if (studentWakeLock) {
+        try { studentWakeLock.release(); } catch (e) {}
+        studentWakeLock = null;
+      }
+    }
+
+    function requestStudentWakeLock() {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function(lock) {
+          studentWakeLock = lock;
+        }).catch(function() {});
+      }
+    }
+
+    /* ---------- 20석 DOM 고정 생성 (iframe 깜빡임 방지) ---------- */
+    function initSeatsGridDom() {
+      var grid = document.getElementById('seats-grid');
+      if (!grid || grid.dataset.ready === '1') return;
+      grid.dataset.ready = '1';
+
+      grid.innerHTML = Array.from({ length: 20 }, function(_, i) {
+        var num = i + 1;
+        return '<div id="seat-card-' + num + '" class="seat-card rounded-2xl p-3 border border-slate-200/70 bg-slate-50/50 flex flex-col justify-between">' +
+          '<div>' +
+            '<div class="flex items-center justify-between gap-1.5 mb-2">' +
+              '<div class="flex items-center gap-1.5 min-w-0">' +
+                '<span id="seat-num-' + num + '" class="text-xs font-extrabold text-slate-400 shrink-0">NO.' + num + '</span>' +
+                '<span id="seat-name-' + num + '" class="text-sm font-extrabold text-slate-400 truncate">미배정 좌석</span>' +
+              '</div>' +
+              '<span id="seat-badge-' + num + '" class="px-2 py-0.5 rounded-full text-[10px] font-bold truncate max-w-[100px] shrink-0 bg-slate-100 text-slate-400">빈 좌석</span>' +
+            '</div>' +
+            '<div class="relative w-full aspect-video rounded-xl overflow-hidden mb-2 bg-slate-950 border border-slate-200/80">' +
+              '<div id="seat-video-wrap-' + num + '" class="hidden relative w-full h-full bg-black overflow-hidden">' +
+                '<div id="seat-iframe-rot-' + num + '" class="w-full h-full transition-transform duration-150">' +
+                  '<iframe id="seat-vdo-iframe-' + num + '" title="좌석 ' + num + ' 실시간 화면" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full h-full border-0 bg-black"></iframe>' +
+                '</div>' +
+                '<div id="seat-zoomed-placeholder-' + num + '" class="hidden absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center text-slate-300 text-xs font-bold gap-1"><span>🔍 위 확대 화면에서 보는 중</span></div>' +
+                '<span id="seat-live-badge-' + num + '" class="pointer-events-none absolute top-2 left-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600/95 text-white text-[10px] font-extrabold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white dot-pulse"></span>LIVE</span>' +
+              '</div>' +
+              '<div id="seat-empty-wrap-' + num + '" class="w-full h-full rounded-xl bg-slate-100/80 text-slate-400 flex items-center justify-center text-xs font-semibold">빈 좌석</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2 text-[11px]">' +
+              '<span id="seat-meta-' + num + '" class="text-slate-500 font-semibold truncate">자동 배정 대기</span>' +
+              '<span id="seat-times-' + num + '" class="text-indigo-600 font-bold tabular-nums shrink-0"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div id="seat-actions-' + num + '" class="mt-2.5 flex flex-wrap items-center gap-1.5">' +
+            '<button type="button" id="seat-zoom-btn-' + num + '" onclick="zoomSeat(' + num + ')" class="hidden flex-1 py-1.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition cursor-pointer">🔍 크게 보기</button>' +
+            '<button type="button" id="seat-mute-btn-' + num + '" onclick="toggleSeatAudio(' + num + ', event)" title="소리 켜기/끄기" class="hidden py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">🔇</button>' +
+            '<button type="button" id="seat-rot-btn-' + num + '" onclick="rotateSeatView(' + num + ', event)" title="90도 회전" class="hidden py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">↻</button>' +
+            '<button type="button" id="seat-reload-btn-' + num + '" onclick="reloadSingleTeacherStream(' + num + ')" title="영상 다시 연결" class="hidden py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">🔄</button>' +
+            '<button type="button" id="seat-out-btn-' + num + '" onclick="forceCheckoutSeat(' + num + ')" title="퇴실 처리" class="hidden py-1.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold cursor-pointer">퇴실</button>' +
+            '<button type="button" id="seat-btn-' + num + '" onclick="openAssignPanel(' + num + ')" class="py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-500">✏️</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    /* ---------- 학생 자동 좌석 배정 + 입·퇴실 기록 + VDO.Ninja 송출 ---------- */
+    function findSeatByStudentName(name) {
+      if (!name) return null;
+      var target = name.trim().toLowerCase();
+      return state.seats.find(function(s) { return s.name && s.name.trim().toLowerCase() === target; }) || null;
+    }
+
+    function allocateSeatLocally(name, mode, sessionId, logId, nowDate) {
+      var nowMs = nowDate.getTime();
+      var dateStr = formatDateYMD(nowDate);
+      var dayOfWeek = getKoreanDayName(nowDate);
+      var joinTimeFull = formatAmPmTime(nowDate);
+      var joinTimeShort = formatAmPmShort(nowDate);
+      var deviceLabel = getModeLabel(mode);
+      var statusLabel = mode === 'screen' ? '화면공유 중' : '열공 중';
+      var targetName = name.trim().toLowerCase();
+
+      var idx = state.seats.findIndex(function(s) { return s.name && s.name.trim().toLowerCase() === targetName; });
+      if (idx === -1) idx = state.seats.findIndex(function(s) { return !s.name; });
+      if (idx === -1) idx = state.seats.findIndex(function(s) { return !s.live && (s.status === '퇴실 완료' || s.status === '연결 종료'); });
+      if (idx === -1) return null;
+
+      var seatNum = idx + 1;
+      var streamId = generateVdoStreamId(seatNum);
+      state.seats[idx] = {
+        seat: seatNum, name: name, device: deviceLabel, status: statusLabel,
+        time: joinTimeShort, dateStr: dateStr, dayOfWeek: dayOfWeek,
+        joinTime: joinTimeFull, joinTimestamp: nowMs,
+        exitTime: '', exitTimestamp: null, live: true,
+        streamId: streamId, streamMode: mode,
+        sessionId: sessionId, logId: logId, helpTimestamp: null
+      };
+      saveLocalBackup();
+      return { seat: seatNum, streamId: streamId };
+    }
+
+    async function allocateSeatDirectFallback(name, mode, sessionId, logId, nowDate) {
+      var nowMs = nowDate.getTime();
+      var dateStr = formatDateYMD(nowDate);
+      var dayOfWeek = getKoreanDayName(nowDate);
+      var joinTimeFull = formatAmPmTime(nowDate);
+      var joinTimeShort = formatAmPmShort(nowDate);
+      var deviceLabel = getModeLabel(mode);
+      var statusLabel = mode === 'screen' ? '화면공유 중' : '열공 중';
+      var targetName = name.trim().toLowerCase();
+
+      var base = state.seats || [];
+      if (isFirebaseReady && db) {
+        try {
+          var snap = await db.ref(ROOM_PATH + '/seats').once('value');
+          if (snap.val()) base = snap.val();
+        } catch (e) {}
+      }
+
+      var seatsArr = Array.from({ length: 20 }, function(_, i) {
+        var s = base && base[i] ? base[i] : {};
+        return Object.assign(createEmptySeat(i + 1), s, { seat: i + 1 });
+      });
+
+      var idx = seatsArr.findIndex(function(s) { return s.name && s.name.trim().toLowerCase() === targetName; });
+      if (idx === -1) idx = seatsArr.findIndex(function(s) { return !s.name; });
+      if (idx === -1) idx = seatsArr.findIndex(function(s) { return !s.live && (s.status === '퇴실 완료' || s.status === '연결 종료'); });
+      if (idx === -1) return null;
+
+      var seatNum = idx + 1;
+      var streamId = generateVdoStreamId(seatNum);
+      var seatObj = {
+        seat: seatNum, name: name, device: deviceLabel, status: statusLabel,
+        time: joinTimeShort, dateStr: dateStr, dayOfWeek: dayOfWeek,
+        joinTime: joinTimeFull, joinTimestamp: nowMs,
+        exitTime: '', exitTimestamp: null, live: true,
+        streamId: streamId, streamMode: mode,
+        sessionId: sessionId, logId: logId, helpTimestamp: null
+      };
+      state.seats[idx] = seatObj;
+      saveLocalBackup();
+      if (isFirebaseReady && db) {
+        try { await db.ref(ROOM_PATH + '/seats/' + idx).set(seatObj); } catch (e) {}
+      }
+      return { seat: seatNum, streamId: streamId };
+    }
+
+    function allocateSeatAutomatically(name, mode, sessionId, logId, nowDate) {
+      if (!isFirebaseReady || !db) {
+        return Promise.resolve(allocateSeatLocally(name, mode, sessionId, logId, nowDate));
+      }
+
+      var nowMs = nowDate.getTime();
+      var dateStr = formatDateYMD(nowDate);
+      var dayOfWeek = getKoreanDayName(nowDate);
+      var joinTimeFull = formatAmPmTime(nowDate);
+      var joinTimeShort = formatAmPmShort(nowDate);
+      var deviceLabel = getModeLabel(mode);
+      var statusLabel = mode === 'screen' ? '화면공유 중' : '열공 중';
+      var seatsRef = db.ref(ROOM_PATH + '/seats');
+
+      return new Promise(function(resolve) {
+        seatsRef.transaction(function(rawSeats) {
+          var base = rawSeats || {};
+          var seatsArr = Array.from({ length: 20 }, function(_, i) {
+            var s = base[i] ? base[i] : {};
+            return Object.assign(createEmptySeat(i + 1), s, { seat: i + 1 });
+          });
+
+          var targetName = name.trim().toLowerCase();
+          var idx = seatsArr.findIndex(function(s) { return s.name && s.name.trim().toLowerCase() === targetName; });
+          if (idx === -1) idx = seatsArr.findIndex(function(s) { return !s.name; });
+          if (idx === -1) idx = seatsArr.findIndex(function(s) { return !s.live && (s.status === '퇴실 완료' || s.status === '연결 종료'); });
+          if (idx === -1) return;
+
+          var seatNum = idx + 1;
+          var streamId = generateVdoStreamId(seatNum);
+          seatsArr[idx] = {
+            seat: seatNum, name: name, device: deviceLabel, status: statusLabel,
+            time: joinTimeShort, dateStr: dateStr, dayOfWeek: dayOfWeek,
+            joinTime: joinTimeFull, joinTimestamp: nowMs,
+            exitTime: '', exitTimestamp: null, live: true,
+            streamId: streamId, streamMode: mode,
+            sessionId: sessionId, logId: logId, helpTimestamp: null
+          };
+          return seatsArr;
+        }, function(error, committed, snapshot) {
+          if (error || !committed) {
+            allocateSeatDirectFallback(name, mode, sessionId, logId, nowDate).then(resolve);
+            return;
+          }
+          var committedArr = snapshot.val() || [];
+          var assigned = committedArr.find(function(s) { return s && s.sessionId === sessionId; });
+          if (assigned && assigned.seat && assigned.streamId) {
+            resolve({ seat: assigned.seat, streamId: assigned.streamId });
+          } else {
+            allocateSeatDirectFallback(name, mode, sessionId, logId, nowDate).then(resolve);
+          }
+        });
+      });
+    }
+
+    function bindStudentReconnectRecovery() {
+      if (isConnectedWatcherBound || !isFirebaseReady || !db) return;
+      isConnectedWatcherBound = true;
+      db.ref('.info/connected').on('value', function(snap) {
+        if (snap.val() !== true) return;
+        if (!isStudentEntered || !currentBroadcastSeat || !currentStreamId) return;
+
+        var seatNum = currentBroadcastSeat;
+        var logId = currentLogId;
+        var seatObj = state.seats[seatNum - 1] || {};
+        var studentName = seatObj.name || (document.getElementById('stu-name') ? document.getElementById('stu-name').value.trim() : '');
+        var deviceLabel = getModeLabel(currentStreamMode);
+        var statusLabel = seatObj.status === '질문 있어요'
+          ? '질문 있어요'
+          : (currentStreamMode === 'screen' ? '화면공유 중' : '열공 중');
+
+        var seatRef = db.ref(ROOM_PATH + '/seats/' + (seatNum - 1));
+        var logRef = logId ? db.ref(ROOM_PATH + '/attendanceLogs/' + logId) : null;
+
+        studentSeatDisconnect = seatRef.onDisconnect();
+        studentSeatDisconnect.update({ live: false, streamId: '', status: '퇴실 완료', exitTimestamp: firebase.database.ServerValue.TIMESTAMP });
+        if (logRef) {
+          studentLogDisconnect = logRef.onDisconnect();
+          studentLogDisconnect.update({ status: '퇴실 완료', exitTimestamp: firebase.database.ServerValue.TIMESTAMP });
+        }
+
+        seatRef.update({
+          live: true,
+          streamId: currentStreamId,
+          streamMode: currentStreamMode,
+          name: studentName,
+          device: deviceLabel,
+          status: statusLabel,
+          exitTime: '',
+          exitTimestamp: null,
+          sessionId: currentSessionId,
+          logId: logId || ''
+        }).catch(function() {});
+
+        if (logRef) {
+          logRef.update({ status: '학습 중', exitTime: '', exitTimestamp: null }).catch(function() {});
+        }
+      });
+    }
+
+    async function enterStudyCamp(mode) {
+      var nameInput = document.getElementById('stu-name');
+      var name = nameInput ? nameInput.value.trim() : '';
+      if (!name) {
+        alert('먼저 본인 이름을 입력해 주세요!');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      var targetMode = (mode === 'screen' || mode === 'rear') ? mode : 'camera';
+      if (targetMode === 'screen' && (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia)) {
+        alert('현재 기기(스마트폰·아이패드 브라우저)에서는 화면공유를 지원하지 않습니다.\n대신 [📷 후면 카메라 (책상·문제지)] 버튼을 이용해 주세요!');
+        return;
+      }
+
+      var prevSeatObj = currentBroadcastSeat ? state.seats[currentBroadcastSeat - 1] : null;
+      var sameStudentSwitching = Boolean(
+        isStudentEntered &&
+        currentBroadcastSeat &&
+        currentSessionId &&
+        prevSeatObj &&
+        prevSeatObj.name &&
+        prevSeatObj.name.trim().toLowerCase() === name.trim().toLowerCase()
+      );
+
+      var nowDate = new Date();
+      var nowMs = nowDate.getTime();
+      var dateStr = formatDateYMD(nowDate);
+      var dayOfWeek = getKoreanDayName(nowDate);
+      var joinTimeFull = formatAmPmTime(nowDate);
+      var deviceLabel = getModeLabel(targetMode);
+      var statusLabel = (sameStudentSwitching && prevSeatObj && prevSeatObj.status === '질문 있어요')
+        ? '질문 있어요'
+        : (targetMode === 'screen' ? '화면공유 중' : '열공 중');
+
+      var seatNum = currentBroadcastSeat;
+      var streamId = currentStreamId;
+      var sessionId = currentSessionId;
+      var logId = currentLogId;
+
+      if (!sameStudentSwitching) {
+        sessionId = 'sess_' + nowMs + '_' + Math.random().toString(36).slice(2, 7);
+        logId = 'log_' + nowMs + '_' + Math.random().toString(36).slice(2, 6);
+        var allocated = await allocateSeatAutomatically(name, targetMode, sessionId, logId, nowDate);
+        if (!allocated || !allocated.seat) {
+          alert('현재 모든 좌석(20석)이 사용 중입니다. 선생님께 문의해 주세요.');
+          return;
+        }
+        seatNum = allocated.seat;
+        streamId = allocated.streamId;
+        currentBroadcastSeat = seatNum;
+        currentStreamId = streamId;
+        currentSessionId = sessionId;
+        currentLogId = logId;
+
+        var logEntry = {
+          id: logId, seat: seatNum, name: name,
+          device: deviceLabel,
+          dateStr: dateStr, dayOfWeek: dayOfWeek,
+          joinTime: joinTimeFull, joinTimestamp: nowMs,
+          exitTime: '', exitTimestamp: null, status: '학습 중'
+        };
+        state.attendanceLogs[logId] = logEntry;
+      } else {
+        // 이미 입실 중 → 새 스트림 ID로 끊김 없이 모드 전환 (입실 기록은 유지!)
+        streamId = generateVdoStreamId(seatNum);
+        currentStreamId = streamId;
+        if (state.seats[seatNum - 1]) {
+          state.seats[seatNum - 1].live = true;
+          state.seats[seatNum - 1].streamId = streamId;
+          state.seats[seatNum - 1].streamMode = targetMode;
+          state.seats[seatNum - 1].device = deviceLabel;
+          state.seats[seatNum - 1].status = statusLabel;
+          state.seats[seatNum - 1].exitTime = '';
+          state.seats[seatNum - 1].exitTimestamp = null;
+        }
+      }
+
+      isStudentEntered = true;
+      currentStreamMode = targetMode;
+      saveLocalBackup();
+      requestStudentWakeLock();
+      startStudyTimer();
+
+      // 학생 화면 VDO.Ninja iframe 즉시 실행
+      var vdoBox = document.getElementById('student-vdo-box');
+      var vdoIframe = document.getElementById('student-vdo-iframe');
+      var modeBadge = document.getElementById('student-mode-badge');
+      var exitBtn = document.getElementById('btn-stu-exit');
+
+      if (modeBadge) modeBadge.textContent = getModeBadgeText(targetMode);
+      if (vdoIframe) vdoIframe.src = buildStudentVdoPushUrl(streamId, name, targetMode);
+      if (vdoBox) vdoBox.classList.remove('hidden');
+      if (exitBtn) exitBtn.classList.remove('hidden');
+
+      if (isFirebaseReady && db) {
+        bindStudentReconnectRecovery();
+        var seatRef = db.ref(ROOM_PATH + '/seats/' + (seatNum - 1));
+        var logRef = db.ref(ROOM_PATH + '/attendanceLogs/' + logId);
+
+        if (!sameStudentSwitching) {
+          await logRef.set(state.attendanceLogs[logId]).catch(function() {});
+          studentSeatDisconnect = seatRef.onDisconnect();
+          studentLogDisconnect = logRef.onDisconnect();
+          studentSeatDisconnect.update({ live: false, streamId: '', status: '퇴실 완료', exitTimestamp: firebase.database.ServerValue.TIMESTAMP });
+          studentLogDisconnect.update({ status: '퇴실 완료', exitTimestamp: firebase.database.ServerValue.TIMESTAMP });
+        }
+
+        await seatRef.update({
+          live: true,
+          streamId: streamId,
+          streamMode: targetMode,
+          name: name,
+          device: deviceLabel,
+          status: statusLabel,
+          exitTime: '',
+          exitTimestamp: null,
+          sessionId: sessionId,
+          logId: logId
+        }).catch(function() {});
+      }
+
+      renderAll();
+      var msgEl = document.getElementById('checkin-msg');
+      if (msgEl) {
+        msgEl.textContent = sameStudentSwitching
+          ? ('✅ 입실을 유지한 채 [' + deviceLabel + '] 모드로 전환되었습니다!')
+          : ('✅ 입실 완료! (' + dateStr + ' ' + dayOfWeek + '요일 · 입실 ' + joinTimeFull + ') 선생님 화면에 자동으로 연결됩니다.');
+      }
+    }
+
+    function reloadStudentVdoStream() {
+      if (!isStudentEntered || !currentBroadcastSeat) return;
+      enterStudyCamp(currentStreamMode);
+    }
+
+    async function exitStudyCamp() {
+      releaseStudentWakeLock();
+      pauseStudyTimer();
+
+      var vdoIframe = document.getElementById('student-vdo-iframe');
+      var vdoBox = document.getElementById('student-vdo-box');
+      var exitBtn = document.getElementById('btn-stu-exit');
+      if (vdoIframe) vdoIframe.src = 'about:blank';
+      if (vdoBox) vdoBox.classList.add('hidden');
+      if (exitBtn) exitBtn.classList.add('hidden');
+
+      var nowDate = new Date();
+      var nowMs = nowDate.getTime();
+      var exitTimeFull = formatAmPmTime(nowDate);
+
+      var seatNum = currentBroadcastSeat;
+      var logId = currentLogId;
+      isStudentEntered = false;
+      currentBroadcastSeat = null;
+      currentStreamId = '';
+      currentLogId = null;
+      currentSessionId = null;
+
+      if (studentSeatDisconnect) { try { await studentSeatDisconnect.cancel(); } catch (e) {} studentSeatDisconnect = null; }
+      if (studentLogDisconnect) { try { await studentLogDisconnect.cancel(); } catch (e) {} studentLogDisconnect = null; }
+
+      if (seatNum && state.seats[seatNum - 1]) {
+        state.seats[seatNum - 1].live = false;
+        state.seats[seatNum - 1].streamId = '';
+        state.seats[seatNum - 1].status = '퇴실 완료';
+        state.seats[seatNum - 1].exitTime = exitTimeFull;
+        state.seats[seatNum - 1].exitTimestamp = nowMs;
+      }
+      if (logId && state.attendanceLogs[logId]) {
+        state.attendanceLogs[logId].exitTime = exitTimeFull;
+        state.attendanceLogs[logId].exitTimestamp = nowMs;
+        state.attendanceLogs[logId].status = '퇴실 완료';
+      }
+      saveLocalBackup();
+
+      if (isFirebaseReady && db) {
+        if (seatNum) {
+          db.ref(ROOM_PATH + '/seats/' + (seatNum - 1)).update({
+            live: false, streamId: '', status: '퇴실 완료', exitTime: exitTimeFull, exitTimestamp: nowMs
+          }).catch(function() {});
+        }
+        if (logId) {
+          db.ref(ROOM_PATH + '/attendanceLogs/' + logId).update({
+            status: '퇴실 완료', exitTime: exitTimeFull, exitTimestamp: nowMs
+          }).catch(function() {});
+        }
+      }
+
+      var msgEl = document.getElementById('checkin-msg');
+      if (msgEl) msgEl.textContent = '🚪 퇴실 처리되었습니다. (퇴실: ' + exitTimeFull + ') 오늘도 수고했어요!';
+      renderAll();
+    }
+
+    function toggleStudentHelp() {
+      unlockAlertAudio();
+      var name = document.getElementById('stu-name').value.trim();
+      if (!name) { alert('먼저 본인 이름을 입력해 주세요!'); document.getElementById('stu-name').focus(); return; }
+      var found = findSeatByStudentName(name);
+      if (!found || !found.live) { alert('먼저 [🎥 카메라 입장] 또는 [🖥️ 화면공유]로 입실해 주세요.'); return; }
+      var idx = found.seat - 1;
+      var isAsking = state.seats[idx].status === '질문 있어요';
+      var baseStatus = state.seats[idx].streamMode === 'screen' ? '화면공유 중' : '열공 중';
+      state.seats[idx].status = isAsking ? baseStatus : '질문 있어요';
+      state.seats[idx].helpTimestamp = isAsking ? null : Date.now();
+      if (!isAsking) playHelpAlertSound('student');
+      saveSingleSeatData(found.seat, state.seats[idx]);
+      document.getElementById('checkin-msg').textContent = isAsking
+        ? '✅ 질문 요청을 취소하고 열공 모드로 전환했습니다.'
+        : '🔔 선생님 관리 화면에 질문 알림을 보냈습니다! 잠시만 기다려 주세요.';
+    }
+
+    /* ---------- 선생님 모드: VDO.Ninja 통합 뷰어 · 회전 · 확대 제어 ---------- */
+    function setAdminSeatViewMode(mode) {
+      adminSeatViewMode = mode === 'all' ? 'all' : 'active';
+      var btnAct = document.getElementById('btn-grid-active-only');
+      var btnAll = document.getElementById('btn-grid-all-seats');
+      if (btnAct && btnAll) {
+        btnAct.className = adminSeatViewMode === 'active'
+          ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-white cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+        btnAll.className = adminSeatViewMode === 'all'
+          ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-white cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+      renderSeats();
+    }
+
+    function clearAllTeacherIframes() {
+      for (var i = 1; i <= 20; i++) {
+        var ifr = document.getElementById('seat-vdo-iframe-' + i);
+        if (ifr && ifr.dataset.loadedKey) {
+          ifr.src = 'about:blank';
+          ifr.dataset.loadedKey = '';
+        }
+      }
+      var zIfr = document.getElementById('zoom-vdo-iframe');
+      if (zIfr && zIfr.dataset.loadedKey) {
+        zIfr.src = 'about:blank';
+        zIfr.dataset.loadedKey = '';
+      }
+    }
+
+    function syncSingleTeacherSeatIframe(seatNum, seatObj, forceBust) {
+      var ifr = document.getElementById('seat-vdo-iframe-' + seatNum);
+      var ph = document.getElementById('seat-zoomed-placeholder-' + seatNum);
+      if (!ifr) return;
+
+      var isLive = Boolean(currentMode === 'admin' && seatObj && seatObj.live && seatObj.streamId);
+      var isZoomedHere = Boolean(zoomedSeatNum === seatNum);
+
+      if (ph) ph.classList.toggle('hidden', !isZoomedHere);
+
+      if (!isLive || isZoomedHere) {
+        if (ifr.dataset.loadedKey) {
+          ifr.src = 'about:blank';
+          ifr.dataset.loadedKey = '';
+        }
+        return;
+      }
+
+      var isMuted = !unmutedSeats[seatNum];
+      var key = seatObj.streamId + '|' + (isMuted ? 'm' : 'u') + (forceBust ? ('|' + forceBust) : '');
+      if (ifr.dataset.loadedKey !== key) {
+        ifr.dataset.loadedKey = key;
+        ifr.src = buildTeacherVdoViewUrl(seatObj.streamId, isMuted, forceBust || '');
+      }
+    }
+
+    function reloadSingleTeacherStream(seatNum) {
+      var seatObj = state.seats[seatNum - 1];
+      if (!seatObj || !seatObj.live || !seatObj.streamId) return;
+      syncSingleTeacherSeatIframe(seatNum, seatObj, String(Date.now()));
+    }
+
+    function reloadAllTeacherStreams() {
+      var bust = String(Date.now());
+      state.seats.forEach(function(s) {
+        if (s.live && s.streamId) {
+          syncSingleTeacherSeatIframe(s.seat, s, bust);
+        }
+      });
+      if (zoomedSeatNum) reloadZoomedSeatStream();
+    }
+
+    function forceCheckoutSeat(seatNum) {
+      var s = state.seats[seatNum - 1];
+      if (!s || !s.name) return;
+      if (!confirm('NO.' + seatNum + ' ' + s.name + ' 학생을 퇴실 처리할까요?')) return;
+      var nowDate = new Date();
+      var nowMs = nowDate.getTime();
+      var exitTimeFull = formatAmPmTime(nowDate);
+      var logId = s.logId;
+
+      var updated = Object.assign({}, s, {
+        live: false, streamId: '', status: '퇴실 완료',
+        exitTime: exitTimeFull, exitTimestamp: nowMs
+      });
+      saveSingleSeatData(seatNum, updated);
+
+      if (logId && state.attendanceLogs[logId]) {
+        state.attendanceLogs[logId].exitTime = exitTimeFull;
+        state.attendanceLogs[logId].exitTimestamp = nowMs;
+        state.attendanceLogs[logId].status = '퇴실 완료';
+        saveLocalBackup();
+        if (isFirebaseReady && db) {
+          db.ref(ROOM_PATH + '/attendanceLogs/' + logId).update({
+            status: '퇴실 완료', exitTime: exitTimeFull, exitTimestamp: nowMs
+          }).catch(function() {});
+        }
+      }
+      if (zoomedSeatNum === seatNum) closeZoomSeat();
+      renderAll();
+    }
+
+    function loadSeatRotations() {
+      try {
+        var saved = localStorage.getItem(SEAT_ROTATION_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') seatRotations = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveSeatRotations() {
+      try { localStorage.setItem(SEAT_ROTATION_KEY, JSON.stringify(seatRotations)); } catch (e) {}
+    }
+
+    function getSeatRotationDeg(seatNum) {
+      var seatObj = state.seats[seatNum - 1];
+      var nameKey = (seatObj && seatObj.name) ? ('name:' + seatObj.name.trim().toLowerCase()) : '';
+      if (nameKey && typeof seatRotations[nameKey] === 'number') return seatRotations[nameKey];
+      return Number(seatRotations[seatNum]) || 0;
+    }
+
+    function setSeatRotationDeg(seatNum, nextDeg) {
+      var norm = ((Number(nextDeg) || 0) % 360 + 360) % 360;
+      seatRotations[seatNum] = norm;
+      var seatObj = state.seats[seatNum - 1];
+      if (seatObj && seatObj.name) {
+        seatRotations['name:' + seatObj.name.trim().toLowerCase()] = norm;
+      }
+      saveSeatRotations();
+    }
+
+    function applySeatRotationTransform(seatNum) {
+      var deg = getSeatRotationDeg(seatNum);
+      var rotWrap = document.getElementById('seat-iframe-rot-' + seatNum);
+      if (rotWrap) {
+        rotWrap.style.transformOrigin = 'center center';
+        rotWrap.style.transform = deg ? ('rotate(' + deg + 'deg)') : '';
+      }
+      if (zoomedSeatNum === seatNum) {
+        var rotBtn = document.getElementById('btn-zoom-rotate');
+        if (rotBtn) rotBtn.textContent = deg ? ('↻ ' + deg + '°') : '↻ 90° 회전';
+        applyZoomScaleStyles();
+      }
+    }
+
+    function rotateSeatView(seatNum, e) {
+      if (e) e.stopPropagation();
+      var nextDeg = (getSeatRotationDeg(seatNum) + 90) % 360;
+      setSeatRotationDeg(seatNum, nextDeg);
+      applySeatRotationTransform(seatNum);
+    }
+
+    function flipZoomedSeat180() {
+      if (!zoomedSeatNum) return;
+      var nextDeg = (getSeatRotationDeg(zoomedSeatNum) + 180) % 360;
+      setSeatRotationDeg(zoomedSeatNum, nextDeg);
+      applySeatRotationTransform(zoomedSeatNum);
+    }
+
+    function rotateZoomedSeat() {
+      if (!zoomedSeatNum) return;
+      rotateSeatView(zoomedSeatNum);
+    }
+
+    function toggleSeatAudio(seatNum, e) {
+      if (e) e.stopPropagation();
+      unmutedSeats[seatNum] = !unmutedSeats[seatNum];
+      var btn = document.getElementById('seat-mute-btn-' + seatNum);
+      if (btn) btn.textContent = unmutedSeats[seatNum] ? '🔊' : '🔇';
+      var seatObj = state.seats[seatNum - 1];
+      if (seatObj) syncSingleTeacherSeatIframe(seatNum, seatObj, '');
+    }
+
+    function applyZoomScaleStyles() {
+      var stage = document.getElementById('zoom-stage-container');
+      var wrap = document.getElementById('zoom-iframe-wrap');
+      var deg = zoomedSeatNum ? getSeatRotationDeg(zoomedSeatNum) : 0;
+      var isScaled = zoomScaleLevel > 1;
+      if (stage) {
+        stage.className = isScaled
+          ? 'relative w-full h-[68vh] max-h-[760px] min-h-[340px] mx-auto bg-black rounded-2xl overflow-auto block border border-slate-800'
+          : 'relative w-full h-[68vh] max-h-[760px] min-h-[340px] mx-auto bg-black rounded-2xl overflow-auto flex items-center justify-center border border-slate-800';
+      }
+      if (wrap) {
+        var pct = Math.round(zoomScaleLevel * 100) + '%';
+        wrap.style.width = isScaled ? pct : '100%';
+        wrap.style.height = isScaled ? pct : '100%';
+        wrap.style.transformOrigin = 'center center';
+        wrap.style.transform = deg ? ('rotate(' + deg + 'deg)') : '';
+      }
+    }
+
+    function setZoomScale(scale) {
+      zoomScaleLevel = Number(scale) || 1;
+      var btns = [
+        { id: 'btn-zoom-scale-1', val: 1 },
+        { id: 'btn-zoom-scale-15', val: 1.5 },
+        { id: 'btn-zoom-scale-2', val: 2 }
+      ];
+      btns.forEach(function(item) {
+        var b = document.getElementById(item.id);
+        if (!b) return;
+        b.className = (zoomScaleLevel === item.val)
+          ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer';
+      });
+      applyZoomScaleStyles();
+    }
+
+    function syncZoomIframe(forceBust) {
+      if (!zoomedSeatNum) return;
+      var seatObj = state.seats[zoomedSeatNum - 1];
+      var zIfr = document.getElementById('zoom-vdo-iframe');
+      if (!zIfr || !seatObj || !seatObj.live || !seatObj.streamId) return;
+      var key = seatObj.streamId + (forceBust ? ('|' + forceBust) : '');
+      if (zIfr.dataset.loadedKey !== key) {
+        zIfr.dataset.loadedKey = key;
+        zIfr.src = buildTeacherVdoViewUrl(seatObj.streamId, false, forceBust || '');
+      }
+    }
+
+    function reloadZoomedSeatStream() {
+      if (!zoomedSeatNum) return;
+      syncZoomIframe(String(Date.now()));
+    }
+
+    function toggleZoomFullscreen() {
+      var box = document.getElementById('seat-zoom-box');
+      if (!box) return;
+      if (!document.fullscreenElement) {
+        if (box.requestFullscreen) box.requestFullscreen().catch(function() {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+      }
+    }
+
+    function zoomSeat(seatNum) {
+      var seatObj = state.seats[seatNum - 1];
+      if (!seatObj || !seatObj.name || !seatObj.live || !seatObj.streamId) return;
+      var prevZoomed = zoomedSeatNum;
+      zoomedSeatNum = seatNum;
+      setZoomScale(1);
+      document.getElementById('zoom-title').textContent = 'NO.' + seatNum + ' ' + seatObj.name + ' (' + seatObj.device + ')';
+
+      // 이전 확대 좌석 카드 복원, 현재 확대 좌석 카드는 일시 중지해 중복 수신 방지
+      if (prevZoomed && prevZoomed !== seatNum && state.seats[prevZoomed - 1]) {
+        syncSingleTeacherSeatIframe(prevZoomed, state.seats[prevZoomed - 1], '');
+      }
+      syncSingleTeacherSeatIframe(seatNum, seatObj, '');
+      syncZoomIframe('');
+      applySeatRotationTransform(seatNum);
+
+      var box = document.getElementById('seat-zoom-box');
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeZoomSeat() {
+      var prevZoomed = zoomedSeatNum;
+      zoomedSeatNum = null;
+      zoomScaleLevel = 1;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function() {});
+      }
+      var zIfr = document.getElementById('zoom-vdo-iframe');
+      if (zIfr) {
+        zIfr.src = 'about:blank';
+        zIfr.dataset.loadedKey = '';
+      }
+      document.getElementById('seat-zoom-box').classList.add('hidden');
+      if (prevZoomed && state.seats[prevZoomed - 1]) {
+        syncSingleTeacherSeatIframe(prevZoomed, state.seats[prevZoomed - 1], '');
+      }
+    }
+    /* ---------- 관리자 수동 좌석 관리 ---------- */
+    function openAssignPanel(seatNum) {
+      editingSeatNum = seatNum;
+      var s = state.seats[seatNum - 1] || createEmptySeat(seatNum);
+      document.getElementById('assign-panel-title').textContent = 'NO.' + seatNum + ' 좌석 설정';
+      document.getElementById('assign-student-name').value = s.name || '';
+      document.getElementById('assign-device').value = s.device || '노트북 웹캠';
+      document.getElementById('assign-status').value = (s.status && s.status !== '빈 좌석') ? s.status : '열공 중';
+      var panel = document.getElementById('seat-assign-panel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeAssignPanel() {
+      editingSeatNum = null;
+      document.getElementById('seat-assign-panel').classList.add('hidden');
+    }
+
+    function saveSeatAssignment() {
+      if (!editingSeatNum) return;
+      var name = document.getElementById('assign-student-name').value.trim();
+      var device = document.getElementById('assign-device').value;
+      var status = document.getElementById('assign-status').value;
+      if (!name) { clearSingleSeat(); return; }
+      var nowDate = new Date();
+      var prev = state.seats[editingSeatNum - 1] || createEmptySeat(editingSeatNum);
+      var updated = Object.assign({}, prev, {
+        seat: editingSeatNum, name: name, device: device, status: status,
+        time: prev.time || formatAmPmShort(nowDate),
+        dateStr: prev.dateStr || formatDateYMD(nowDate),
+        dayOfWeek: prev.dayOfWeek || getKoreanDayName(nowDate),
+        joinTime: prev.joinTime || formatAmPmTime(nowDate),
+        joinTimestamp: prev.joinTimestamp || nowDate.getTime()
+      });
+      saveSingleSeatData(editingSeatNum, updated);
+      closeAssignPanel();
+    }
+
+    function clearSingleSeat() {
+      if (!editingSeatNum) return;
+      if (zoomedSeatNum === editingSeatNum) closeZoomSeat();
+      saveSingleSeatData(editingSeatNum, createEmptySeat(editingSeatNum));
+      closeAssignPanel();
+    }
+
+    function resetAllSeats() {
+      if (!confirm('20개 좌석 배정을 모두 초기화할까요? (학생별 출입 기록부는 유지됩니다)')) return;
+      if (zoomedSeatNum) closeZoomSeat();
+      clearAllTeacherIframes();
+      var emptySeats = Array.from({ length: 20 }, function(_, i) { return createEmptySeat(i + 1); });
+      saveField('seats', emptySeats);
+    }
+
+    /* ---------- 학생별 날짜 · 요일별 출입 기록부 필터 / CSV / 초기화 ---------- */
+    function selectAttendanceStudent(studentName) {
+      selectedAttendanceStudent = studentName;
+      renderAttendanceLogs();
+    }
+
+    function clearAttendanceLogs() {
+      if (!confirm('저장된 모든 입·퇴실 기록을 지울까요?')) return;
+      selectedAttendanceStudent = 'ALL';
+      saveField('attendanceLogs', {});
+    }
+
+    function exportAttendanceCsv() {
+      var logs = Object.values(state.attendanceLogs || {}).sort(function(a, b) {
+        return (b.joinTimestamp || 0) - (a.joinTimestamp || 0);
+      });
+      if (logs.length === 0) return alert('내보낼 출입 기록이 없습니다.');
+      var rows = [['학생이름', '날짜', '요일', '입실시간', '퇴실시간', '체류시간', '좌석', '상태']];
+      logs.forEach(function(log) {
+        var dt = resolveLogDateAndDay(log);
+        var joinStr = resolveTimeDisplay(log.joinTime, log.joinTimestamp, false) || '-';
+        var exitStr = resolveTimeDisplay(log.exitTime, log.exitTimestamp, false) || '학습 중';
+        var durStr = (log.joinTimestamp && log.exitTimestamp)
+          ? formatDuration(log.exitTimestamp - log.joinTimestamp)
+          : (log.status === '학습 중' ? '진행 중' : '-');
+        rows.push([log.name, dt.dateStr, dt.dayOfWeek + '요일', joinStr, exitStr, durStr, 'NO.' + log.seat, log.status || '']);
+      });
+      var csv = '\uFEFF' + rows.map(function(r) {
+        return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '학생별_입퇴실기록_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    /* ---------- 모드 전환 / PIN 검증 / 카톡 초대 / 외부 브라우저 ---------- */
+    function toggleAdminAuthBar(forceState) {
+      var bar = document.getElementById('admin-auth-bar');
+      if (!bar) return;
+      var show = typeof forceState === 'boolean' ? forceState : bar.classList.contains('hidden');
+      if (show) {
+        bar.classList.remove('hidden');
+        var pinInp = document.getElementById('pin-input');
+        if (pinInp) {
+          pinInp.value = '';
+          pinInp.focus();
+        }
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function verifyAdminPin() {
+      var inputEl = document.getElementById('pin-input');
+      var val = inputEl ? inputEl.value.trim() : '';
+      var savedPin = String(state.pin || '1234').trim();
+      if (val && val === savedPin) {
+        unlockAlertAudio();
+        try { sessionStorage.setItem('self_study_admin_authed', '1'); } catch (e) {}
+        toggleAdminAuthBar(false);
+        switchMode('admin');
+      } else {
+        alert('비밀번호가 일치하지 않습니다.');
+        if (inputEl) inputEl.select();
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      var stuView = document.getElementById('student-view');
+      var admView = document.getElementById('admin-view');
+      var stuBtn = document.getElementById('tab-student-btn');
+      var admBtn = document.getElementById('tab-admin-btn');
+
+      if (mode === 'student') {
+        try { sessionStorage.removeItem('self_study_admin_authed'); } catch (e) {}
+        if (typeof zoomedSeatNum !== 'undefined' && zoomedSeatNum && typeof closeZoomSeat === 'function') closeZoomSeat();
+        if (typeof clearAllTeacherIframes === 'function') clearAllTeacherIframes();
+        if (stuView) stuView.classList.remove('hidden');
+        if (admView) admView.classList.add('hidden');
+        if (stuBtn) stuBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition cursor-pointer whitespace-nowrap';
+        if (admBtn) admBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
+      } else {
+        if (stuView) stuView.classList.add('hidden');
+        if (admView) admView.classList.remove('hidden');
+        if (admBtn) admBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-900 text-white shadow-sm transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
+        if (stuBtn) stuBtn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
+        unlockAlertAudio();
+        renderHelpSoundToggleBtn();
+        renderAll();
+      }
+    }
+
+    function changeAdminPin() {
+      var next = prompt('새 관리자 비밀번호를 입력하세요 (4~30자리):');
+      if (next === null) return;
+      next = next.trim();
+      if (next.length < 4 || next.length > 30) {
+        alert('비밀번호는 4~30자리로 입력해 주세요.');
+        return;
+      }
+      var confirmPin = prompt('오타 방지를 위해 새 비밀번호를 한 번 더 입력하세요:');
+      if (confirmPin === null) return;
+      if (confirmPin.trim() !== next) {
+        alert('두 번 입력한 비밀번호가 일치하지 않아 변경이 취소되었습니다.');
+        return;
+      }
+      saveField('pin', next);
+      alert('관리자 비밀번호가 변경되었습니다. 이제 새 비밀번호로만 입장할 수 있습니다.');
+    }
+
+    function getCleanCampUrl() {
+      if (window.location.origin && window.location.origin !== 'null' && /^https?:/i.test(window.location.origin)) {
+        return window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+      }
+      return window.location.href;
+    }
+
+    function openInExternalBrowser(mode) {
+      var url = getCleanCampUrl();
+      var info = window.__INAPP_INFO__ || {};
+      var isKakao = Boolean(info.isKakao) || /kakaotalk/i.test(navigator.userAgent || '');
+      var isAndroid = Boolean(info.isAndroid) || /android/i.test(navigator.userAgent || '');
+      var isIOS = Boolean(info.isIOS) || /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (mode === 'chrome' && isAndroid) {
+        var cleanUrl = url.replace(/^https?:\/\//i, '');
+        var scheme = /^https:/i.test(url) ? 'https' : 'http';
+        window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=' + scheme + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        return;
+      }
+      if (isKakao) {
+        window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+        return;
+      }
+      if (isAndroid) {
+        var cleanUrl2 = url.replace(/^https?:\/\//i, '');
+        var scheme2 = /^https:/i.test(url) ? 'https' : 'http';
+        window.location.href = 'intent://' + cleanUrl2 + '#Intent;scheme=' + scheme2 + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        return;
+      }
+      if (isIOS) {
+        copyCurrentCampUrl(true);
+        alert('주소가 복사되었습니다!\n오른쪽 아래 [⋯] 또는 공유 버튼을 눌러 [Safari로 열기]를 선택하거나, Safari 주소창에 붙여넣어 접속해 주세요.');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyCurrentCampUrl(silent) {
+      var url = getCleanCampUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() {
+          if (!silent) alert('📋 주소가 복사되었습니다!\nChrome 또는 Safari 주소창에 붙여넣어 열어주세요.');
+        }).catch(function() {
+          if (!silent) prompt('아래 주소를 복사해 Chrome/Safari에서 열어주세요:', url);
+        });
+      } else if (!silent) {
+        prompt('아래 주소를 복사해 Chrome/Safari에서 열어주세요:', url);
+      }
+    }
+
+    function dismissInAppBanner() {
+      var b = document.getElementById('inapp-browser-banner');
+      if (b) b.classList.add('hidden');
+    }
+
+    function initInAppBrowserUi() {
+      var info = window.__INAPP_INFO__;
+      if (!info || !info.isInApp) return;
+      var banner = document.getElementById('inapp-browser-banner');
+      var mainBtn = document.getElementById('btn-inapp-open-ext');
+      var chromeBtn = document.getElementById('btn-inapp-open-chrome');
+      var guideEl = document.getElementById('inapp-browser-guide');
+      if (!banner) return;
+
+      if (info.isIOS) {
+        if (mainBtn) mainBtn.textContent = '🧭 Safari(사파리)로 바로 열기';
+        if (guideEl) guideEl.textContent = '자동 전환이 안 됐다면 위 버튼을 누르거나, 화면 아래 [⋯] → [Safari로 열기]를 눌러주세요.';
+      } else if (info.isAndroid) {
+        if (mainBtn) mainBtn.textContent = '🌐 외부 브라우저로 바로 열기';
+        if (chromeBtn) chromeBtn.classList.remove('hidden');
+        if (guideEl) guideEl.textContent = '자동 전환이 안 됐다면 [Chrome 직접 열기] 버튼을 눌러 구글 크롬으로 접속해 주세요.';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function toggleKakaoBox(forceState) {
+      var box = document.getElementById('kakao-box');
+      if (!box) return;
+      var show = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+      if (show) {
+        var cleanLink = getCleanCampUrl();
+        var inv = document.getElementById('kakao-invite-text');
+        var msg = document.getElementById('kakao-copy-msg');
+        if (inv) inv.value = cleanLink;
+        if (msg) msg.textContent = '';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function copyKakaoInvite() {
+      var el = document.getElementById('kakao-invite-text');
+      var txt = (el ? el.value : getCleanCampUrl()).trim();
+      var onDone = function() {
+        var msgEl = document.getElementById('kakao-copy-msg');
+        if (msgEl) msgEl.textContent = '✅ 초대 링크가 복사되었습니다! 카카오톡 채팅방에 붙여넣기 하세요.';
+      };
+      var fallbackCopy = function() {
+        if (el) {
+          el.select();
+          try { document.execCommand('copy'); } catch (e) {}
+        }
+        onDone();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(onDone).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function launchKakaoApp() {
+      copyKakaoInvite();
+      window.location.href = 'kakaotalk://launch';
+    }
+    /* ---------- 화면 렌더링 ---------- */
+    function updateStudentAssignedBanner() {
+      var banner = document.getElementById('stu-assigned-banner');
+      var nameInput = document.getElementById('stu-name');
+      var helpBtn = document.getElementById('btn-stu-help');
+      var exitBtn = document.getElementById('btn-stu-exit');
+      if (!banner || !nameInput) return;
+      var name = nameInput.value.trim();
+      if (!name) {
+        banner.className = 'w-full rounded-2xl border border-blue-200 bg-blue-100/70 px-4 py-3 text-xs sm:text-sm font-bold text-blue-900 transition';
+        banner.textContent = '이름을 입력하고 [🎥 카메라 입장] 또는 [🖥️ 화면공유]를 눌러주세요.';
+        if (helpBtn) helpBtn.textContent = '🙋 질문 손들기';
+        if (exitBtn && !isStudentEntered) exitBtn.classList.add('hidden');
+        return;
+      }
+      var found = findSeatByStudentName(name);
+      if (found) {
+        var inStr = resolveTimeDisplay(found.joinTime, found.joinTimestamp, true);
+        var outStr = resolveTimeDisplay(found.exitTime, found.exitTimestamp, true);
+        var timeInfo = inStr ? (' · 입실 ' + inStr + (outStr ? ' / 퇴실 ' + outStr : '')) : '';
+        banner.className = 'w-full rounded-2xl border border-emerald-300 bg-emerald-100/80 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-900 transition';
+        banner.textContent = '✅ ' + found.name + '님 (' + found.status + timeInfo + ')';
+        if (helpBtn) helpBtn.textContent = found.status === '질문 있어요' ? '🙋 질문 요청 취소' : '🙋 질문 손들기';
+        if (exitBtn) exitBtn.classList.toggle('hidden', !isStudentEntered);
+      } else {
+        banner.className = 'w-full rounded-2xl border border-blue-200 bg-blue-100/70 px-4 py-3 text-xs sm:text-sm font-bold text-blue-900 transition';
+        banner.textContent = '✨ ' + name + '님 — 아래 [🎥 카메라 입장] 또는 [🖥️ 화면공유]를 누르면 자동 입실됩니다.';
+        if (helpBtn) helpBtn.textContent = '🙋 질문 손들기';
+        if (exitBtn && !isStudentEntered) exitBtn.classList.add('hidden');
+      }
+    }
+
+    function renderSeats() {
+      initSeatsGridDom();
+      var activeCount = 0, liveCount = 0, helpCount = 0, visibleCount = 0;
+
+      state.seats.forEach(function(s) {
+        var num = s.seat;
+        var occupied = Boolean(s.name);
+        var isLiveStream = Boolean(s.live && s.streamId);
+        if (occupied) activeCount++;
+        if (isLiveStream) liveCount++;
+        if (s.status === '질문 있어요') helpCount++;
+
+        var showCard = adminSeatViewMode === 'all' || occupied;
+        if (showCard) visibleCount++;
+
+        var badgeClass = 'bg-slate-100 text-slate-400';
+        var cardClass = 'border-slate-200/70 bg-slate-50/50';
+        if (occupied) {
+          cardClass = 'border-indigo-200/80 bg-white shadow-sm';
+          if (s.status === '열공 중') badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200/60';
+          else if (s.status === '화면공유 중') badgeClass = 'bg-violet-50 text-violet-700 border border-violet-200/60';
+          else if (s.status === '질문 있어요') { badgeClass = 'bg-amber-100 text-amber-800 border border-amber-300 animate-pulse'; cardClass = 'border-amber-400 bg-amber-50/40 ring-2 ring-amber-200/70'; }
+          else if (s.status === '퇴실 완료' || s.status === '연결 종료') { badgeClass = 'bg-slate-200 text-slate-600'; cardClass = 'border-slate-200 bg-slate-50/80'; }
+          else badgeClass = 'bg-slate-100 text-slate-600';
+        }
+        if (isLiveStream && s.status !== '질문 있어요') cardClass = 'border-indigo-400 bg-white ring-2 ring-indigo-100';
+
+        var cardEl = document.getElementById('seat-card-' + num);
+        cardEl.className = (showCard ? 'seat-card rounded-2xl p-3 border ' + cardClass + ' flex flex-col justify-between' : 'hidden');
+
+        document.getElementById('seat-num-' + num).className = 'text-xs font-extrabold shrink-0 ' + (occupied ? 'text-indigo-600' : 'text-slate-400');
+
+        var nameEl = document.getElementById('seat-name-' + num);
+        nameEl.className = 'text-sm font-extrabold truncate ' + (occupied ? 'text-slate-900' : 'text-slate-400');
+        nameEl.textContent = s.name || '미배정 좌석';
+
+        var badgeEl = document.getElementById('seat-badge-' + num);
+        badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold truncate max-w-[100px] shrink-0 ' + badgeClass;
+        badgeEl.textContent = s.status;
+
+        var videoWrap = document.getElementById('seat-video-wrap-' + num);
+        var emptyWrap = document.getElementById('seat-empty-wrap-' + num);
+        if (isLiveStream) {
+          videoWrap.classList.remove('hidden');
+          emptyWrap.classList.add('hidden');
+          syncSingleTeacherSeatIframe(num, s, '');
+          applySeatRotationTransform(num);
+        } else {
+          videoWrap.classList.add('hidden');
+          emptyWrap.classList.remove('hidden');
+          syncSingleTeacherSeatIframe(num, s, '');
+          emptyWrap.className = 'w-full h-full rounded-xl ' + (occupied ? 'bg-indigo-50/50 text-indigo-400' : 'bg-slate-100/80 text-slate-400') + ' flex items-center justify-center text-xs font-semibold';
+          emptyWrap.textContent = occupied ? (s.status === '퇴실 완료' ? '퇴실 완료' : '영상 대기 중') : '빈 좌석';
+        }
+
+        document.getElementById('seat-meta-' + num).textContent = occupied ? s.device : '자동 배정 대기';
+
+        var inStr = resolveTimeDisplay(s.joinTime, s.joinTimestamp, true);
+        var outStr = resolveTimeDisplay(s.exitTime, s.exitTimestamp, true);
+        var timesEl = document.getElementById('seat-times-' + num);
+        if (occupied && inStr) {
+          timesEl.textContent = outStr ? (inStr + ' ~ ' + outStr) : ('입실 ' + inStr);
+        } else {
+          timesEl.textContent = '';
+        }
+
+        // 카드별 버튼 표시 토글
+        document.getElementById('seat-zoom-btn-' + num).classList.toggle('hidden', !isLiveStream);
+        document.getElementById('seat-mute-btn-' + num).classList.toggle('hidden', !isLiveStream);
+        document.getElementById('seat-rot-btn-' + num).classList.toggle('hidden', !isLiveStream);
+        document.getElementById('seat-reload-btn-' + num).classList.toggle('hidden', !isLiveStream);
+        document.getElementById('seat-out-btn-' + num).classList.toggle('hidden', !(occupied && s.status !== '퇴실 완료'));
+
+        var editBtn = document.getElementById('seat-btn-' + num);
+        if (!isLiveStream) {
+          editBtn.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer ' +
+            (occupied ? 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700' : 'bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-500');
+          editBtn.textContent = occupied ? '✏️ 좌석 수정' : '+ 수동 배정';
+        } else {
+          editBtn.className = 'py-1.5 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700';
+          editBtn.textContent = '✏️';
+        }
+      });
+
+      // 입실 학생 수에 따라 보기 좋게 자동 그리드 칸 수 조절
+      var gridEl = document.getElementById('seats-grid');
+      var emptyNotice = document.getElementById('seats-empty-notice');
+      if (gridEl) {
+        if (adminSeatViewMode === 'all') {
+          gridEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5';
+        } else if (visibleCount === 1) {
+          gridEl.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-4';
+        } else if (visibleCount <= 4) {
+          gridEl.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        } else if (visibleCount <= 9) {
+          gridEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5';
+        } else {
+          gridEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5';
+        }
+      }
+      if (emptyNotice) {
+        emptyNotice.classList.toggle('hidden', !(adminSeatViewMode === 'active' && visibleCount === 0));
+      }
+
+      if (zoomedSeatNum) {
+        var zSeat = state.seats[zoomedSeatNum - 1];
+        if (!zSeat || !zSeat.live || !zSeat.streamId) {
+          closeZoomSeat();
+        } else {
+          document.getElementById('zoom-title').textContent = 'NO.' + zoomedSeatNum + ' ' + zSeat.name + ' (' + zSeat.device + ')';
+          syncZoomIframe('');
+        }
+      }
+
+      document.getElementById('stat-active').textContent = activeCount + ' / 20';
+      document.getElementById('stat-live').textContent = liveCount + '명';
+      document.getElementById('stat-help').textContent = helpCount + '명';
+      document.getElementById('stat-subs').textContent = state.submissions.length + '건';
+      document.title = (currentMode === 'admin' && helpCount > 0)
+        ? ('(🔔 질문 ' + helpCount + '명) ' + BASE_PAGE_TITLE)
+        : BASE_PAGE_TITLE;
+    }
+
+    function renderAttendanceLogs() {
+      var tbody = document.getElementById('attendance-log-body');
+      var filterContainer = document.getElementById('attendance-student-filter');
+      var summaryEl = document.getElementById('attendance-student-summary');
+      var searchInput = document.getElementById('attendance-search-input');
+      if (!tbody) return;
+
+      var allLogs = Object.values(state.attendanceLogs || {}).sort(function(a, b) {
+        return (b.joinTimestamp || 0) - (a.joinTimestamp || 0);
+      });
+
+      var studentCounts = {};
+      allLogs.forEach(function(log) {
+        var stuName = (log.name || '이름없음').trim();
+        studentCounts[stuName] = (studentCounts[stuName] || 0) + 1;
+      });
+      var uniqueStudents = Object.keys(studentCounts).sort();
+
+      if (selectedAttendanceStudent !== 'ALL' && !studentCounts[selectedAttendanceStudent]) {
+        selectedAttendanceStudent = 'ALL';
+      }
+
+      if (filterContainer) {
+        var allBtnCls = selectedAttendanceStudent === 'ALL'
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-2xs cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+        var html = '<button type="button" onclick="selectAttendanceStudent(\'ALL\')" class="' + allBtnCls + '">전체 학생 (' + allLogs.length + '건)</button>';
+
+        uniqueStudents.forEach(function(stu) {
+          var active = selectedAttendanceStudent === stu;
+          var btnCls = active
+            ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-2xs cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-indigo-50 cursor-pointer';
+          var safeStuAttr = stu.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          html += '<button type="button" onclick="selectAttendanceStudent(\'' + safeStuAttr + '\')" class="' + btnCls + '">' +
+            escapeHtml(stu) + ' <span class="opacity-75">(' + studentCounts[stu] + '회)</span></button>';
+        });
+        filterContainer.innerHTML = html;
+      }
+
+      var keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var filteredLogs = allLogs.filter(function(log) {
+        var stuName = (log.name || '이름없음').trim();
+        if (selectedAttendanceStudent !== 'ALL' && stuName !== selectedAttendanceStudent) return false;
+        if (keyword) {
+          var dt = resolveLogDateAndDay(log);
+          var hay = (stuName + ' ' + dt.dateStr + ' ' + dt.dayOfWeek).toLowerCase();
+          if (hay.indexOf(keyword) === -1) return false;
+        }
+        return true;
+      });
+
+      if (summaryEl) {
+        if (selectedAttendanceStudent !== 'ALL') {
+          var totalMs = 0;
+          filteredLogs.forEach(function(log) {
+            if (log.joinTimestamp && log.exitTimestamp) {
+              totalMs += Math.max(0, log.exitTimestamp - log.joinTimestamp);
+            } else if (log.joinTimestamp && log.status === '학습 중') {
+              totalMs += Math.max(0, Date.now() - log.joinTimestamp);
+            }
+          });
+          summaryEl.textContent = '👤 ' + selectedAttendanceStudent + ' 학생 출석 요약: 총 ' + filteredLogs.length + '회 입실 · 누적 학습 시간 ' + formatDurationKorean(totalMs);
+          summaryEl.classList.remove('hidden');
+        } else {
+          summaryEl.classList.add('hidden');
+        }
+      }
+
+      if (filteredLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-xs font-medium text-slate-400">해당 조건의 입·퇴실 기록이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredLogs.map(function(log) {
+        var dt = resolveLogDateAndDay(log);
+        var joinStr = resolveTimeDisplay(log.joinTime, log.joinTimestamp, false) || '-';
+        var exitStr = resolveTimeDisplay(log.exitTime, log.exitTimestamp, false);
+        var isStudying = !exitStr && log.status === '학습 중';
+        var rangeStr = exitStr ? (joinStr + ' ~ ' + exitStr) : (joinStr + ' ~ 학습 중');
+        var durStr = (log.joinTimestamp && log.exitTimestamp)
+          ? formatDuration(log.exitTimestamp - log.joinTimestamp)
+          : (isStudying ? '진행 중' : '-');
+
+        var dayBadgeCls = dt.dayOfWeek === '토'
+          ? 'bg-sky-50 text-sky-700 border border-sky-200'
+          : (dt.dayOfWeek === '일'
+            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+            : 'bg-slate-100 text-slate-700');
+
+        var statusBadge = isStudying
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dot-pulse"></span>학습 중</span>'
+          : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">퇴실 완료</span>';
+
+        var safeStuAttr = String(log.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        return '<tr class="hover:bg-slate-50/80">' +
+          '<td class="py-2.5 px-3.5 whitespace-nowrap"><button type="button" onclick="selectAttendanceStudent(\'' + safeStuAttr + '\')" class="font-extrabold text-slate-900 hover:text-indigo-600 underline decoration-slate-300 cursor-pointer">' + escapeHtml(log.name) + '</button></td>' +
+          '<td class="py-2.5 px-3.5 text-slate-700 font-semibold tabular-nums whitespace-nowrap">' + escapeHtml(dt.dateStr) + '</td>' +
+          '<td class="py-2.5 px-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ' + dayBadgeCls + '">' + escapeHtml(dt.dayOfWeek) + '요일</span></td>' +
+          '<td class="py-2.5 px-3.5 font-bold text-indigo-950 tabular-nums whitespace-nowrap">' + escapeHtml(rangeStr) + '</td>' +
+          '<td class="py-2.5 px-3.5 font-semibold text-slate-600 tabular-nums whitespace-nowrap">' + escapeHtml(durStr) + '</td>' +
+          '<td class="py-2.5 px-3.5 font-extrabold text-indigo-600 whitespace-nowrap">NO.' + escapeHtml(log.seat) + '</td>' +
+          '<td class="py-2.5 px-3.5 whitespace-nowrap">' + statusBadge + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+
+    /* ---------- 실시간 화상 수업 예약 시간 & 카톡 초대 연동 ---------- */
+    function getDefaultLiveSchedule() {
+      var now = new Date();
+      var nextHour = new Date(now.getTime() + 60 * 60 * 1000);
+      nextHour.setMinutes(0, 0, 0);
+      return {
+        enabled: true,
+        dateStr: formatDateYMD(nextHour),
+        timeStr: String(nextHour.getHours()).padStart(2, '0') + ':' + String(nextHour.getMinutes()).padStart(2, '0'),
+        title: '실시간 자기주도학습 화상 스터디'
+      };
+    }
+
+    function normalizeLiveSchedule(raw) {
+      var def = getDefaultLiveSchedule();
+      if (!raw || typeof raw !== 'object') return def;
+      var ymd = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.dateStr || '')) ? String(raw.dateStr) : def.dateStr;
+      var hm = /^\d{2}:\d{2}$/.test(String(raw.timeStr || '')) ? String(raw.timeStr) : def.timeStr;
+      var ttl = String(raw.title || '').trim() || def.title;
+      var en = (raw.enabled === undefined) ? true : Boolean(raw.enabled);
+      return { enabled: en, dateStr: ymd, timeStr: hm, title: ttl };
+    }
+
+    function parseScheduleDateObj(sched) {
+      var s = normalizeLiveSchedule(sched);
+      var p = s.dateStr.split('-');
+      var t = s.timeStr.split(':');
+      return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), Number(t[0]), Number(t[1]), 0, 0);
+    }
+
+    function formatScheduleKoreanLabel(sched) {
+      var s = normalizeLiveSchedule(sched);
+      var d = parseScheduleDateObj(s);
+      var h24 = d.getHours();
+      var ampm = h24 >= 12 ? '오후' : '오전';
+      var h12 = h24 % 12 || 12;
+      var mm = String(d.getMinutes()).padStart(2, '0');
+      return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + getKoreanDayName(d) + ') ' + ampm + ' ' + h12 + ':' + mm;
+    }
+
+    function getLiveRoomInviteUrl() {
+      var baseDir = getCleanCampUrl();
+      var name = getSharedStudentName();
+      return baseDir + 'live.html' + (name ? ('?name=' + encodeURIComponent(name)) : '');
+    }
+
+    function buildKakaoScheduleInviteText(sched) {
+      var s = normalizeLiveSchedule(sched);
+      var whenStr = formatScheduleKoreanLabel(s);
+      var liveLink = getLiveRoomInviteUrl();
+      if (!s.enabled) {
+        return '[자기주도학습 캠프] 실시간 화상 수업 안내\n입장 링크: ' + liveLink;
+      }
+      return '[자기주도학습 캠프 · ' + s.title + ']\n' +
+        '📅 일시: ' + whenStr + '\n' +
+        '🎥 실시간 화상 입장: ' + liveLink + '\n' +
+        '• 시작 5~10분 전 이름 입력 후 카메라·화면공유로 입장해 주세요.';
+    }
+
+    function saveLiveScheduleFromAdmin() {
+      var dateEl = document.getElementById('kakao-sched-date');
+      var timeEl = document.getElementById('kakao-sched-time');
+      var titleEl = document.getElementById('kakao-sched-title');
+      var enEl = document.getElementById('kakao-sched-enabled');
+
+      var nextSched = normalizeLiveSchedule({
+        enabled: enEl ? enEl.checked : true,
+        dateStr: dateEl ? dateEl.value : '',
+        timeStr: timeEl ? timeEl.value : '',
+        title: titleEl ? titleEl.value : ''
+      });
+
+      saveField('liveSchedule', nextSched);
+      syncKakaoScheduleInputs(true);
+      renderScheduleGuidanceUi();
+      var msgEl = document.getElementById('kakao-copy-msg');
+      if (msgEl) {
+        msgEl.textContent = '✅ 예약 시간(' + formatScheduleKoreanLabel(nextSched) + ')이 저장되고 카톡 초대 문구가 갱신되었습니다!';
+      }
+    }
+
+    function syncKakaoScheduleInputs(forceOverwrite) {
+      var s = normalizeLiveSchedule(state.liveSchedule);
+      var dateEl = document.getElementById('kakao-sched-date');
+      var timeEl = document.getElementById('kakao-sched-time');
+      var titleEl = document.getElementById('kakao-sched-title');
+      var enEl = document.getElementById('kakao-sched-enabled');
+      var invEl = document.getElementById('kakao-invite-text');
+
+      if (dateEl && (forceOverwrite || document.activeElement !== dateEl)) dateEl.value = s.dateStr;
+      if (timeEl && (forceOverwrite || document.activeElement !== timeEl)) timeEl.value = s.timeStr;
+      if (titleEl && (forceOverwrite || document.activeElement !== titleEl)) titleEl.value = s.title;
+      if (enEl && (forceOverwrite || document.activeElement !== enEl)) enEl.checked = s.enabled;
+      if (invEl && (forceOverwrite || document.activeElement !== invEl)) invEl.value = buildKakaoScheduleInviteText(s);
+    }
+
+    function getScheduleStatusInfo(sched) {
+      var s = normalizeLiveSchedule(sched);
+      if (!s.enabled) {
+        return {
+          mode: 'open',
+          badge: '상시 입장 가능',
+          summary: '예약 시간 제한 없이 언제든 실시간 화상 스터디에 입장할 수 있습니다.'
+        };
+      }
+      var target = parseScheduleDateObj(s);
+      var diffMs = target.getTime() - Date.now();
+      var whenStr = formatScheduleKoreanLabel(s);
+
+      if (diffMs > 15 * 60 * 1000) {
+        var totalMin = Math.ceil(diffMs / 60000);
+        var hrs = Math.floor(totalMin / 60);
+        var mins = totalMin % 60;
+        var remText = hrs > 0 ? (hrs + '시간 ' + mins + '분 후') : (totalMin + '분 후');
+        return {
+          mode: 'upcoming',
+          badge: '예약 ' + whenStr,
+          summary: s.title + ' · ' + whenStr + ' 시작 (' + remText + ') — 미리 카메라·책상 각도를 준비해 주세요.'
+        };
+      }
+      if (diffMs > 0) {
+        var soonMin = Math.max(1, Math.ceil(diffMs / 60000));
+        return {
+          mode: 'soon',
+          badge: '곧 시작 (' + soonMin + '분 전)',
+          summary: '⏰ ' + whenStr + ' [' + s.title + '] 시작 ' + soonMin + '분 전입니다! 지금 화상 방에 입장해 주세요.'
+        };
+      }
+      var elapsedMin = Math.floor(Math.abs(diffMs) / 60000);
+      return {
+        mode: 'active',
+        badge: '화상 수업 진행 중',
+        summary: '🟢 ' + whenStr + ' 시작된 [' + s.title + '] 안내 중입니다 (경과 ' + elapsedMin + '분) — 지금 바로 화상 입장하세요!'
+      };
+    }
+
+    function renderScheduleGuidanceUi() {
+      var info = getScheduleStatusInfo(state.liveSchedule);
+      var stuBox = document.getElementById('student-schedule-guide');
+      var stuBadge = document.getElementById('stu-schedule-badge');
+      var stuText = document.getElementById('stu-schedule-text');
+      var liveBanner = document.getElementById('live-schedule-notice');
+      var liveText = document.getElementById('live-schedule-notice-text');
+
+      if (stuBox && stuBadge && stuText) {
+        stuBadge.textContent = info.badge;
+        stuText.textContent = info.summary;
+        stuBox.classList.remove('hidden');
+      }
+      if (liveBanner && liveText) {
+        liveText.textContent = info.badge + ' · ' + info.summary;
+        liveBanner.classList.remove('hidden');
+      }
+      syncKakaoScheduleInputs(false);
+    }
+
+    function startScheduleTicker() {
+      renderScheduleGuidanceUi();
+      setInterval(renderScheduleGuidanceUi, 15000);
+    }
+
+    function renderAll() {
+      updateStudentAssignedBanner();
+      renderSeats();
+      renderAttendanceLogs();
+      renderScheduleGuidanceUi();
+    }
+
+    function initUi() {
+      initInAppBrowserUi();
+      initSeatsGridDom();
+      startScheduleTicker();
+      loadHelpSoundPref();
+      loadSeatRotations();
+      var supportsScreenShare = Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+      if (!supportsScreenShare) {
+        var btnScreen = document.getElementById('btn-stu-enter-screen');
+        var btnBarScreen = document.getElementById('btn-stu-bar-screen');
+        var mobileTip = document.getElementById('mobile-screen-tip');
+        if (btnScreen) btnScreen.classList.add('hidden');
+        if (btnBarScreen) btnBarScreen.classList.add('hidden');
+        if (mobileTip) mobileTip.classList.remove('hidden');
+      }
+      var onceUnlock = function() {
+        unlockAlertAudio();
+        window.removeEventListener('pointerdown', onceUnlock);
+        window.removeEventListener('keydown', onceUnlock);
+      };
+      window.addEventListener('pointerdown', onceUnlock, { passive: true });
+      window.addEventListener('keydown', onceUnlock, { passive: true });
+      var nameInput = document.getElementById('stu-name');
+      if (nameInput) {
+        var savedName = getSharedStudentName();
+        if (savedName && !nameInput.value.trim()) nameInput.value = savedName;
+        nameInput.addEventListener('input', function() {
+          setSharedStudentName(nameInput.value);
+          updateStudentAssignedBanner();
+        });
+      }
+      try { renderAll(); } catch (e) {}
+      initFirebase();
+      checkAutoAdminFromUrl();
+    }
+
+    initUi();
+  </script>
+</body>
+</html>
