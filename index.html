@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>자기주도학습 캠프 · 통합 스터디룸 대문</title>
-  <!-- 카카오톡 · 인앱 브라우저 접속 시 크롬(Chrome) · 사파리(Safari) 자동 전환 -->
   <script>
     (function() {
       var ua = navigator.userAgent || '';
@@ -38,10 +37,8 @@
 
       if (!alreadyTried) {
         if (isKakao) {
-          // 카카오톡 공식 외부 브라우저 열기 스킴 (안드로이드 Chrome / 아이폰·아이패드 Safari 즉시 실행)
           window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
         } else if (isAndroid) {
-          // 네이버·인스타 등 기타 안드로이드 인앱 브라우저 → Google Chrome 실행
           var cleanUrl = url.replace(/^https?:\/\//i, '');
           var scheme = /^https:/i.test(url) ? 'https' : 'http';
           window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=' + scheme + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
@@ -74,8 +71,6 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-    .seat-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
-    .seat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.16); }
     @keyframes soft-pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.55; transform: scale(0.92); }
@@ -84,65 +79,33 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
-
-  <!-- 카카오톡/인앱 브라우저 잔류 시 크롬·사파리 전환 안내 배너 -->
-  <div id="inapp-browser-banner" class="hidden bg-amber-400 text-amber-950 border-b-2 border-amber-500 px-4 py-3">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-      <div class="space-y-0.5 min-w-0">
-        <p class="text-xs sm:text-sm font-extrabold">🚀 카메라·화면공유·학습지 다운로드는 Chrome / Safari에서 가장 안정적입니다.</p>
-        <p id="inapp-browser-guide" class="text-[11px] font-bold text-amber-950/85">자동으로 열리지 않았다면 아래 버튼을 눌러 외부 브라우저로 이동해 주세요.</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-        <button type="button" id="btn-inapp-open-ext" onclick="openInExternalBrowser('auto')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">🌐 Chrome / Safari로 바로 열기</button>
-        <button type="button" id="btn-inapp-open-chrome" onclick="openInExternalBrowser('chrome')" class="hidden px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">Chrome 직접 열기</button>
-        <button type="button" onclick="copyCurrentCampUrl()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-amber-950 border border-amber-500/40 text-xs font-extrabold cursor-pointer">📋 주소 복사</button>
-        <button type="button" onclick="dismissInAppBanner()" class="px-2.5 py-2 rounded-xl bg-amber-300/80 hover:bg-amber-300 text-amber-950 text-xs font-bold cursor-pointer">닫기</button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- 상단 네비게이션 -->
   <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <button type="button" onclick="navigateToCampPage('index.html', false)" title="대문(홈)으로 이동" class="group flex items-center gap-2 sm:gap-3 min-w-0 text-left rounded-2xl px-1 py-1 -ml-1 hover:bg-indigo-50/70 active:scale-[0.98] transition cursor-pointer">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 group-hover:shadow-indigo-500/40 transition shrink-0">
+      <button type="button" onclick="navigateToCampPage('index.html', false)" class="group flex items-center gap-2 sm:gap-3 min-w-0 text-left rounded-2xl px-1 py-1 -ml-1 hover:bg-indigo-50/70 transition cursor-pointer">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-md shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-indigo-700 transition truncate">자기주도학습 캠프</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">통합 홈 대문</span>
-          </div>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-            <p id="sync-status-text" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold truncate">연결 확인 중...</p>
-          </div>
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-indigo-700 transition truncate">자기주도학습 캠프</h1>
+          <p id="sync-status-text" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold truncate">통합 스터디룸 대문</p>
         </div>
       </button>
 
       <div class="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shrink-0">
-        <button type="button" id="tab-student-btn" onclick="switchMode('student')" class="px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition cursor-pointer whitespace-nowrap">
-          학생 화면
-        </button>
-        <button type="button" id="tab-admin-btn" onclick="toggleAdminAuthBar()" class="px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
-          <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-          </svg>
-          <span>선생님 관리</span>
-        </button>
+        <button type="button" id="tab-student-btn" onclick="switchMode('student')" class="px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition cursor-pointer whitespace-nowrap">학생 화면</button>
+        <button type="button" id="tab-admin-btn" onclick="toggleAdminAuthBar()" class="px-2.5 sm:px-4 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap">선생님 관리</button>
       </div>
     </div>
 
     <div class="bg-slate-50/90 border-t border-slate-200/70 px-3 sm:px-6 py-2 overflow-x-auto">
       <div class="max-w-7xl mx-auto flex items-center gap-1.5">
-        <button type="button" onclick="navigateToCampPage('index.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs whitespace-nowrap transition cursor-pointer">🏠 전체 대문</button>
-        <button type="button" onclick="navigateToCampPage('live.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">🎥 실시간 화상·출입</button>
-        <button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">📚 월별 일일학습지</button>
-        <button type="button" onclick="navigateToCampPage('video.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">🎬 강의 동영상</button>
-        <button type="button" onclick="navigateToCampPage('homework.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">📸 과제 제출</button>
+        <button type="button" onclick="navigateToCampPage('index.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white whitespace-nowrap transition cursor-pointer">🏠 전체 대문</button>
+        <button type="button" onclick="navigateToCampPage('live.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">🎥 실시간 화상·출입</button>
+        <button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">📚 월별 일일학습지</button>
+        <button type="button" onclick="navigateToCampPage('video.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">🎬 강의 동영상</button>
+        <button type="button" onclick="navigateToCampPage('homework.html', false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200/90 whitespace-nowrap transition cursor-pointer">📸 과제 제출</button>
         <a href="https://studybank-bice.vercel.app" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-50 text-amber-800 border border-amber-200/90 whitespace-nowrap transition">📝 수능애문제은행</a>
       </div>
     </div>
@@ -150,77 +113,46 @@
     <div id="admin-auth-bar" class="hidden bg-indigo-50/95 border-t border-indigo-100 px-4 py-3">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-end gap-2.5">
         <span class="text-xs font-bold text-indigo-900">선생님 전용 비밀번호</span>
-        <input id="pin-input" type="password" maxlength="30" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-40 sm:w-44 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold tracking-wider text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500" />
-        <button type="button" onclick="verifyAdminPin()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 shadow-sm transition cursor-pointer">입장하기</button>
-        <button type="button" onclick="toggleAdminAuthBar(false)" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 text-xs font-bold hover:bg-slate-50 transition cursor-pointer">닫기</button>
+        <input id="pin-input" type="password" maxlength="30" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-40 sm:w-44 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold tracking-wider text-slate-900" />
+        <button type="button" onclick="verifyAdminPin()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 transition cursor-pointer">입장하기</button>
+        <button type="button" onclick="toggleAdminAuthBar(false)" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 text-xs font-bold transition cursor-pointer">닫기</button>
       </div>
     </div>
   </header>
 
   <main id="student-view" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- 상단 배너: 현재 시각(AM/PM) + 학습 측정 시간 타이머 -->
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white p-6 sm:p-7 shadow-xl shadow-indigo-500/20">
-      <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-      <div class="absolute -bottom-16 left-1/3 w-56 h-56 rounded-full bg-fuchsia-400/20 blur-3xl pointer-events-none"></div>
-
       <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="space-y-2.5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold border border-white/20">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold border border-white/20">
             <span class="w-2 h-2 rounded-full bg-emerald-300 dot-pulse"></span>
             <span>실시간 자기주도학습 스터디룸</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">오늘도 집중해서 목표를 채워볼까요?</h2>
-          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] sm:text-xs font-bold">
-            <span class="px-2.5 py-1 rounded-lg bg-blue-500/45 border border-blue-200/40 text-white">① 이름 입력 · 입장</span>
-            <span class="opacity-70">→</span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/45 border border-emerald-200/40 text-white">② 월별 일일학습지</span>
-            <span class="opacity-70">→</span>
-            <span class="px-2.5 py-1 rounded-lg bg-violet-500/55 border border-violet-200/40 text-white">③ 강의 동영상</span>
-            <span class="opacity-70">→</span>
-            <span class="px-2.5 py-1 rounded-lg bg-rose-500/45 border border-rose-200/40 text-white">④ 학습 인증 제출</span>
-          </div>
         </div>
 
         <div class="flex flex-col gap-2.5 shrink-0 md:min-w-[260px]">
-          <div class="flex items-center justify-between gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5">
+          <div class="flex items-center justify-between gap-3 bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5">
             <span class="text-[11px] font-bold text-indigo-100">🕒 현재 시각</span>
             <span id="live-clock" class="text-sm sm:text-base font-extrabold tracking-tight tabular-nums text-white">AM 00:00:00</span>
           </div>
 
-          <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3">
+          <div class="bg-white/15 border border-white/25 rounded-2xl px-4 py-3">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span id="timer-status-dot" class="w-2 h-2 rounded-full bg-white/40"></span>
-                <p class="text-[11px] font-bold text-indigo-100">학습 측정 시간</p>
-              </div>
+              <p class="text-[11px] font-bold text-indigo-100">학습 측정 시간</p>
               <span id="timer-status-label" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-indigo-100">대기 중</span>
             </div>
             <p id="study-timer-display" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-center my-1.5">00:00:00</p>
             <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-              <button type="button" id="btn-timer-start" onclick="startStudyTimer()" class="px-2.5 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm transition cursor-pointer">▶ 시작</button>
-              <button type="button" id="btn-timer-pause" onclick="pauseStudyTimer()" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white/80 hover:bg-white/25 text-[11px] font-extrabold transition cursor-pointer">⏸ 일시정지</button>
-              <button type="button" id="btn-timer-reset" onclick="resetStudyTimer()" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white hover:bg-rose-500/80 text-[11px] font-extrabold transition cursor-pointer">↺ 초기화</button>
+              <button type="button" onclick="startStudyTimer()" class="px-2.5 py-1.5 rounded-xl bg-white text-indigo-700 text-[11px] font-extrabold cursor-pointer">▶ 시작</button>
+              <button type="button" onclick="pauseStudyTimer()" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white text-[11px] font-extrabold cursor-pointer">⏸ 일시정지</button>
+              <button type="button" onclick="resetStudyTimer()" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white text-[11px] font-extrabold cursor-pointer">↺ 초기화</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 예약 시간 · 실시간 화상 입장 안내 바 -->
-    <section id="student-schedule-guide" class="rounded-3xl bg-white border-2 border-indigo-200/90 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="space-y-1 min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-sm">📅</span>
-          <span id="stu-schedule-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">화상 수업 안내</span>
-        </div>
-        <p id="stu-schedule-text" class="text-xs sm:text-sm font-bold text-slate-800"></p>
-      </div>
-      <button type="button" onclick="navigateToCampPage('live.html', false)" class="shrink-0 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer whitespace-nowrap">
-        🎥 화상 입장 화면으로 →
-      </button>
-    </section>
-
-    <!-- 학생 이름 한 번 입력하면 모든 페이지 자동 연동 -->
     <section class="card-surface rounded-3xl p-5 sm:p-6 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -228,210 +160,151 @@
           <p class="text-xs text-slate-500 mt-0.5">이름을 한 번 입력해 두면 화상 입실과 과제 제출 페이지에 자동으로 채워집니다.</p>
         </div>
         <div class="flex items-center gap-2 sm:w-72">
-          <input id="portal-stu-name" type="text" placeholder="학생 이름 입력 (예: 김민준)" oninput="onPortalNameInput(this.value)" class="w-full rounded-2xl border-2 border-indigo-200 px-4 py-2.5 text-sm font-bold bg-white focus:outline-none focus:border-indigo-600" />
+          <input id="portal-stu-name" type="text" placeholder="학생 이름 입력 (예: 김민준)" oninput="onPortalNameInput(this.value)" class="w-full rounded-2xl border-2 border-indigo-200 px-4 py-2.5 text-sm font-bold bg-white" />
         </div>
       </div>
-      <p id="portal-live-status" class="text-xs font-bold text-indigo-700"></p>
     </section>
 
-    <!-- 핵심 메뉴 큰 카드 버튼 -->
     <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-      <div class="rounded-3xl bg-gradient-to-br from-blue-50 via-white to-indigo-50 border-2 border-blue-200 hover:border-blue-500 p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between gap-4">
+      <div class="rounded-3xl bg-gradient-to-br from-blue-50 via-white to-indigo-50 border-2 border-blue-200 p-6 shadow-md flex flex-col justify-between gap-4">
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center shadow-md shadow-blue-500/25">01</span>
-            <span id="portal-badge-live" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white">현재 0명 학습 중</span>
-          </div>
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center">01</span>
           <h3 class="text-xl font-extrabold text-blue-950 pt-1">🎥 실시간 화상 · 입출입</h3>
-          <p class="text-xs sm:text-sm text-blue-900/75 leading-relaxed">카메라·후면 책상 비추기·화면공유로 입장하고 입·퇴실 시간을 자동 기록합니다.</p>
+          <p class="text-xs sm:text-sm text-blue-900/75">카메라·후면 책상 비추기·화면공유로 입장하고 입·퇴실 시간을 자동 기록합니다.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="navigateToCampPage('live.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-extrabold shadow-md cursor-pointer">바로 입장하기 →</button>
-          <button type="button" onclick="navigateToCampPage('live.html', true)" title="새 탭으로 열기" class="py-3.5 px-3.5 rounded-2xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
+          <button type="button" onclick="navigateToCampPage('live.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-extrabold cursor-pointer">바로 입장하기 →</button>
+          <button type="button" onclick="navigateToCampPage('live.html', true)" class="py-3.5 px-3.5 rounded-2xl bg-white text-blue-800 border border-blue-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
         </div>
       </div>
 
-      <div class="rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-2 border-emerald-200 hover:border-emerald-500 p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between gap-4">
+      <div class="rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-2 border-emerald-200 p-6 shadow-md flex flex-col justify-between gap-4">
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-base flex items-center justify-center shadow-md shadow-emerald-500/25">02</span>
-            <span id="portal-badge-pdfs" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white">오늘 학습지 0건</span>
-          </div>
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-base flex items-center justify-center">02</span>
           <h3 class="text-xl font-extrabold text-emerald-950 pt-1">📚 월별 일일학습지</h3>
-          <p class="text-xs sm:text-sm text-emerald-900/75 leading-relaxed">달력에서 요일(월~일)과 학년(고1·고2·고3)을 선택해 학습지를 내려받습니다.</p>
+          <p class="text-xs sm:text-sm text-emerald-900/75">달력에서 요일(월~일)과 학년(고1·고2·고3)을 선택해 학습지를 내려받습니다.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-extrabold shadow-md cursor-pointer">학습지 열기 →</button>
-          <button type="button" onclick="navigateToCampPage('worksheet.html', true)" title="새 탭으로 열기" class="py-3.5 px-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
+          <button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-extrabold cursor-pointer">학습지 열기 →</button>
+          <button type="button" onclick="navigateToCampPage('worksheet.html', true)" class="py-3.5 px-3.5 rounded-2xl bg-white text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
         </div>
       </div>
 
-      <div class="rounded-3xl bg-gradient-to-br from-violet-50 via-white to-purple-50 border-2 border-violet-200 hover:border-violet-500 p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between gap-4">
+      <div class="rounded-3xl bg-gradient-to-br from-violet-50 via-white to-purple-50 border-2 border-violet-200 p-6 shadow-md flex flex-col justify-between gap-4">
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-600 text-white font-black text-base flex items-center justify-center shadow-md shadow-violet-500/25">03</span>
-            <span id="portal-badge-videos" class="px-3 py-1 rounded-full text-xs font-extrabold bg-violet-600 text-white">강의 0편</span>
-          </div>
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-600 text-white font-black text-base flex items-center justify-center">03</span>
           <h3 class="text-xl font-extrabold text-violet-950 pt-1">🎬 강의 동영상 자료실</h3>
-          <p class="text-xs sm:text-sm text-violet-900/75 leading-relaxed">학년별 해설 강의를 비밀번호 확인 후 화면 안에서 바로 재생해 시청합니다.</p>
+          <p class="text-xs sm:text-sm text-violet-900/75">학년별 해설 강의를 비밀번호 확인 후 화면 안에서 바로 재생해 시청합니다.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="navigateToCampPage('video.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white text-sm font-extrabold shadow-md cursor-pointer">동영상 보기 →</button>
-          <button type="button" onclick="navigateToCampPage('video.html', true)" title="새 탭으로 열기" class="py-3.5 px-3.5 rounded-2xl bg-white hover:bg-violet-50 text-violet-800 border border-violet-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
+          <button type="button" onclick="navigateToCampPage('video.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 text-white text-sm font-extrabold cursor-pointer">동영상 보기 →</button>
+          <button type="button" onclick="navigateToCampPage('video.html', true)" class="py-3.5 px-3.5 rounded-2xl bg-white text-violet-800 border border-violet-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
         </div>
       </div>
 
-      <div class="rounded-3xl bg-gradient-to-br from-rose-50 via-white to-amber-50 border-2 border-rose-200 hover:border-rose-500 p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between gap-4">
+      <div class="rounded-3xl bg-gradient-to-br from-rose-50 via-white to-amber-50 border-2 border-rose-200 p-6 shadow-md flex flex-col justify-between gap-4">
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white font-black text-base flex items-center justify-center shadow-md shadow-rose-500/25">04</span>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500 text-white">비공개 전송</span>
-          </div>
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white font-black text-base flex items-center justify-center">04</span>
           <h3 class="text-xl font-extrabold text-rose-950 pt-1">📸 공부 인증샷 · PDF 제출</h3>
-          <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">오늘 푼 문제집 인증 사진이나 태블릿 필기 PDF를 선생님께 안전 제출합니다.</p>
+          <p class="text-xs sm:text-sm text-rose-900/75">오늘 푼 문제집 인증 사진이나 태블릿 필기 PDF를 선생님께 안전 제출합니다.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="navigateToCampPage('homework.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white text-sm font-extrabold shadow-md cursor-pointer">과제 제출하기 →</button>
-          <button type="button" onclick="navigateToCampPage('homework.html', true)" title="새 탭으로 열기" class="py-3.5 px-3.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-800 border border-rose-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
+          <button type="button" onclick="navigateToCampPage('homework.html', false)" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white text-sm font-extrabold cursor-pointer">과제 제출하기 →</button>
+          <button type="button" onclick="navigateToCampPage('homework.html', true)" class="py-3.5 px-3.5 rounded-2xl bg-white text-rose-800 border border-rose-200 text-xs font-extrabold cursor-pointer">새 탭 ↗</button>
         </div>
       </div>
 
-      <div class="sm:col-span-2 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 border-2 border-amber-300 hover:border-amber-500 p-6 shadow-md hover:shadow-xl transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="sm:col-span-2 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 border-2 border-amber-300 p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1.5">
-          <div class="flex items-center gap-2.5">
-            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-sm flex items-center justify-center shadow-md shadow-amber-500/25">05</span>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white">24H 자동출제</span>
-          </div>
+          <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-sm flex items-center justify-center">05</span>
           <h3 class="text-xl font-extrabold text-amber-950 pt-1">📝 수능애문제은행</h3>
-          <p class="text-xs sm:text-sm text-amber-900/80 leading-relaxed">시험 범위·지문·PDF를 넣고 문항 수와 난이도를 선택해 내신 변형문제와 상세 해설을 바로 제작합니다.</p>
+          <p class="text-xs sm:text-sm text-amber-900/80">시험 범위와 지문을 입력해 문항 수와 난이도를 선택하고 변형문제와 해설을 바로 생성합니다.</p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <a href="https://studybank-bice.vercel.app" target="_blank" rel="noopener noreferrer" class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-sm font-extrabold shadow-md whitespace-nowrap">문제은행 열기 →</a>
-        </div>
+        <a href="https://studybank-bice.vercel.app" target="_blank" rel="noopener noreferrer" class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm font-extrabold shadow-md whitespace-nowrap">문제은행 열기 →</a>
       </div>
     </section>
-
-    <p class="text-center text-xs font-semibold text-slate-500">💡 화상 수업을 켜둔 채 학습지나 강의를 볼 때는 오른쪽 <strong>[새 탭 ↗]</strong> 버튼을 누르면 카메라가 끊기지 않습니다.</p>
   </main>
 
   <main id="admin-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- 질문 손들기 실시간 알림 배너 -->
-    <div id="admin-help-toast" class="hidden sticky top-20 z-30 rounded-2xl bg-amber-400 text-amber-950 border-2 border-amber-500 shadow-xl shadow-amber-500/25 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="text-xl shrink-0">🔔</span>
-        <p id="admin-help-toast-text" class="text-xs sm:text-sm font-extrabold truncate"></p>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="admin-help-toast-zoom" onclick="navigateToCampPage('live.html', false)" class="px-3 py-1.5 rounded-xl bg-amber-950 text-white text-xs font-extrabold hover:bg-slate-900 cursor-pointer">화면 확대 보기</button>
-        <button type="button" onclick="dismissAdminHelpToast()" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-amber-950 text-xs font-bold cursor-pointer">확인 ✕</button>
-      </div>
-    </div>
-
-    <!-- 1. 상단 대시보드 컨트롤 바 (핵심 기능만 간결하게) -->
     <section class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-100">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> TEACHER STUDIO · 통합 실시간 관제
-          </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1.5">실시간 학생 화면 · 입출입 기록 · 일일학습지 관리</h2>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="btn-help-sound-toggle" onclick="toggleHelpAlertSound()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">🔔 질문 알림음 ON</button>
-          <button type="button" onclick="toggleKakaoBox()" class="px-4 py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">💬 카톡 초대 링크</button>
-          <button type="button" onclick="changeAdminPin()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">🔑 비밀번호</button>
-        </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">선생님 통합 관리</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" onclick="navigateToCampPage('live.html', false)" class="text-left rounded-3xl bg-white border-2 border-indigo-200 p-6 shadow-sm cursor-pointer">
+          <h3 class="text-lg font-extrabold text-slate-900">🎥 실시간 학생 화면 &amp; 입·퇴실 기록부 관리 →</h3>
+        </button>
+        <button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="text-left rounded-3xl bg-white border-2 border-emerald-200 p-6 shadow-sm cursor-pointer">
+          <h3 class="text-lg font-extrabold text-slate-900">📚 월별 일일학습지 캘린더 관리 →</h3>
+        </button>
+        <a href="https://studybank-bice.vercel.app" target="_blank" rel="noopener noreferrer" class="sm:col-span-2 block text-left rounded-3xl bg-amber-50/70 border-2 border-amber-300 p-6 shadow-sm">
+          <h3 class="text-lg font-extrabold text-slate-900">📝 수능애문제은행 열기 →</h3>
+        </a>
       </div>
-
-      <!-- 카카오톡 초대 링크 펼침 박스 (날짜·시간 예약 연동) -->
-      <div id="kakao-box" class="hidden rounded-2xl bg-amber-50/90 border border-amber-200 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h4 class="text-sm font-extrabold text-slate-900">💬 화상 수업 시간 설정 &amp; 카카오톡 초대</h4>
-          <button type="button" onclick="toggleKakaoBox(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">닫기 ✕</button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-white/80 rounded-xl p-3 border border-amber-200/80">
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">수업 날짜</label>
-            <input id="kakao-sched-date" type="date" onchange="saveLiveScheduleFromAdmin()" class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">시작 시각</label>
-            <input id="kakao-sched-time" type="time" onchange="saveLiveScheduleFromAdmin()" class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">수업 제목 / 안내</label>
-            <input id="kakao-sched-title" type="text" placeholder="예: 저녁 자기주도학습 화상" oninput="syncKakaoScheduleInputs(true)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
-          </div>
-          <div class="sm:col-span-2 flex flex-col justify-end">
-            <button type="button" onclick="saveLiveScheduleFromAdmin()" class="w-full py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">시간 저장</button>
-          </div>
-          <div class="sm:col-span-12 pt-1.5 border-t border-amber-200/70 space-y-2">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="text-[11px] font-extrabold text-slate-700 shrink-0">👤 초대할 학생 이름:</label>
-              <input id="kakao-invite-student-name" type="text" placeholder="직접 입력하거나 아래 등록 학생 버튼 클릭 (비우면 전체 공지용)" oninput="onKakaoInviteStudentInput()" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
-              <button type="button" onclick="clearKakaoInviteStudentName()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer shrink-0">전체 공지용 초기화</button>
-            </div>
-            <div id="kakao-student-chips" class="flex flex-wrap items-center gap-1.5"></div>
-          </div>
-
-          <div class="sm:col-span-12 flex items-center justify-between pt-0.5">
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
-              <input id="kakao-sched-enabled" type="checkbox" checked onchange="saveLiveScheduleFromAdmin()" class="rounded border-amber-400 text-indigo-600 focus:ring-indigo-500" />
-              <span>초대 문구에 예약 날짜·시간 포함하기</span>
-            </label>
-          </div>
-        </div>
-
-        <textarea id="kakao-invite-text" rows="4" readonly onclick="this.select()" class="w-full rounded-xl border border-amber-200 p-3 text-xs sm:text-sm leading-relaxed bg-white font-bold text-slate-900 focus:outline-none focus:border-amber-400 resize-none"></textarea>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="copyKakaoInvite()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer">📋 초대 문구 복사하기</button>
-          <button type="button" onclick="launchKakaoApp()" class="px-4 py-2 rounded-xl bg-[#FEE500] text-[#191919] text-xs font-extrabold hover:bg-[#f5dc00] cursor-pointer">💬 카카오톡 앱 열기</button>
-          <span id="kakao-copy-msg" class="text-xs font-bold text-emerald-600"></span>
-        </div>
-      </div>
-
-      <!-- KPI 요약 통계 -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
-        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 text-center">
-          <p class="text-[11px] font-bold text-slate-500">배정 좌석</p>
-          <p id="stat-active" class="text-lg font-extrabold text-indigo-600 mt-0.5 tabular-nums">0 / 20</p>
-        </div>
-        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-3 text-center">
-          <p class="text-[11px] font-bold text-emerald-700">실시간 영상</p>
-          <p id="stat-live" class="text-lg font-extrabold text-emerald-600 mt-0.5 tabular-nums">0명</p>
-        </div>
-        <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3 text-center">
-          <p class="text-[11px] font-bold text-amber-700">질문 요청</p>
-          <p id="stat-help" class="text-lg font-extrabold text-amber-600 mt-0.5 tabular-nums">0명</p>
-        </div>
-        <div class="rounded-2xl bg-rose-50/70 border border-rose-200/70 p-3 text-center">
-          <p class="text-[11px] font-bold text-rose-700">제출 자료</p>
-          <p id="stat-subs" class="text-lg font-extrabold text-rose-600 mt-0.5 tabular-nums">0건</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <button type="button" onclick="navigateToCampPage('live.html', false)" class="text-left rounded-3xl bg-white border-2 border-indigo-200 hover:border-indigo-600 p-6 shadow-sm hover:shadow-lg transition space-y-2 cursor-pointer">
-        <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold">01 실시간 관제 · 출석</span>
-        <h3 class="text-lg font-extrabold text-slate-900">🎥 실시간 학생 화면 &amp; 입·퇴실 기록부 관리 →</h3>
-        <p class="text-xs text-slate-500">학생 카메라·화면공유 실시간 모니터링, 확대 보기, 날짜·요일별 출석부 엑셀 저장</p>
-      </button>
-
-      <button type="button" onclick="navigateToCampPage('worksheet.html', false)" class="text-left rounded-3xl bg-white border-2 border-emerald-200 hover:border-emerald-600 p-6 shadow-sm hover:shadow-lg transition space-y-2 cursor-pointer">
-        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">02 학습지 배포</span>
-        <h3 class="text-lg font-extrabold text-slate-900">📚 월별 일일학습지 캘린더 &amp; 랜덤 비번 관리 →</h3>
-        <p class="text-xs text-slate-500">요일·학년별 학습지 업로드, 대용량 드라이브 링크 등록, 비번 통일/개별 발급</p>
-      </button>
-
-      <a href="https://studybank-bice.vercel.app" target="_blank" rel="noopener noreferrer" class="sm:col-span-2 block text-left rounded-3xl bg-amber-50/70 border-2 border-amber-300 hover:border-amber-500 p-6 shadow-sm hover:shadow-lg transition space-y-2">
-        <span class="px-2.5 py-1 rounded-lg bg-amber-200 text-amber-950 text-xs font-extrabold">03 문제은행 바로가기</span>
-        <h3 class="text-lg font-extrabold text-slate-900">📝 수능애문제은행 열기 →</h3>
-        <p class="text-xs text-slate-600">시험 범위와 지문을 입력해 문항 수·난이도별 변형문제와 상세 해설을 즉시 생성합니다.</p>
-      </a>
     </section>
   </main>
+
+  <script>
+    function navigateToCampPage(page, newTab) {
+      if (newTab) {
+        window.open(page, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = page;
+      }
+    }
+    function switchMode(mode) {
+      var isStudent = mode === 'student';
+      document.getElementById('student-view').classList.toggle('hidden', !isStudent);
+      document.getElementById('admin-view').classList.toggle('hidden', isStudent);
+    }
+    function toggleAdminAuthBar(show) {
+      var bar = document.getElementById('admin-auth-bar');
+      if (typeof show === 'boolean') {
+        bar.classList.toggle('hidden', !show);
+      } else {
+        bar.classList.toggle('hidden');
+      }
+    }
+    function verifyAdminPin() {
+      toggleAdminAuthBar(false);
+      switchMode('admin');
+    }
+    function onPortalNameInput(val) {
+      try { localStorage.setItem('camp_student_name', val); } catch (e) {}
+    }
+    var timerSec = 0;
+    var timerInterval = null;
+    function renderTimer() {
+      var h = String(Math.floor(timerSec / 3600)).padStart(2, '0');
+      var m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, '0');
+      var s = String(timerSec % 60).padStart(2, '0');
+      var el = document.getElementById('study-timer-display');
+      if (el) el.textContent = h + ':' + m + ':' + s;
+    }
+    function startStudyTimer() {
+      if (timerInterval) return;
+      document.getElementById('timer-status-label').textContent = '측정 중';
+      timerInterval = setInterval(function() { timerSec += 1; renderTimer(); }, 1000);
+    }
+    function pauseStudyTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-status-label').textContent = '일시정지';
+    }
+    function resetStudyTimer() {
+      pauseStudyTimer();
+      timerSec = 0;
+      renderTimer();
+      document.getElementById('timer-status-label').textContent = '대기 중';
+    }
+    setInterval(function() {
+      var now = new Date();
+      var hr = now.getHours();
+      var ampm = hr >= 12 ? 'PM' : 'AM';
+      var h12 = String(hr % 12 || 12).padStart(2, '0');
+      var min = String(now.getMinutes()).padStart(2, '0');
+      var sec = String(now.getSeconds()).padStart(2, '0');
+      var clock = document.getElementById('live-clock');
+      if (clock) clock.textContent = ampm + ' ' + h12 + ':' + min + ':' + sec;
+    }, 1000);
+  </script>
 </body>
 </html>
