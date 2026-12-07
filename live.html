@@ -286,6 +286,15 @@
           <div class="sm:col-span-2 flex flex-col justify-end">
             <button type="button" onclick="saveLiveScheduleFromAdmin()" class="w-full py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">시간 저장</button>
           </div>
+          <div class="sm:col-span-12 pt-1.5 border-t border-amber-200/70 space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <label class="text-[11px] font-extrabold text-slate-700 shrink-0">👤 초대할 학생 이름:</label>
+              <input id="kakao-invite-student-name" type="text" placeholder="직접 입력하거나 아래 등록 학생 버튼 클릭 (비우면 전체 공지용)" oninput="onKakaoInviteStudentInput()" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
+              <button type="button" onclick="clearKakaoInviteStudentName()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer shrink-0">전체 공지용 초기화</button>
+            </div>
+            <div id="kakao-student-chips" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
           <div class="sm:col-span-12 flex items-center justify-between pt-0.5">
             <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
               <input id="kakao-sched-enabled" type="checkbox" checked onchange="saveLiveScheduleFromAdmin()" class="rounded border-amber-400 text-indigo-600 focus:ring-indigo-500" />
@@ -2165,10 +2174,9 @@
       if (!box) return;
       var show = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
       if (show) {
-        var cleanLink = getCleanCampUrl();
-        var inv = document.getElementById('kakao-invite-text');
+        renderKakaoStudentChips();
+        syncKakaoScheduleInputs(true);
         var msg = document.getElementById('kakao-copy-msg');
-        if (inv) inv.value = cleanLink;
         if (msg) msg.textContent = '';
         box.classList.remove('hidden');
       } else {
@@ -2505,23 +2513,86 @@
       return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + getKoreanDayName(d) + ') ' + ampm + ' ' + h12 + ':' + mm;
     }
 
+    function getKakaoTargetStudentName() {
+      var inp = document.getElementById('kakao-invite-student-name');
+      return inp ? String(inp.value || '').trim() : '';
+    }
+
+    function getKnownCampStudentNames() {
+      var map = {};
+      (state.seats || []).forEach(function(s) {
+        var n = String(s && s.name || '').trim();
+        if (n) map[n] = true;
+      });
+      Object.values(state.attendanceLogs || {}).forEach(function(log) {
+        var n = String(log && log.name || '').trim();
+        if (n) map[n] = true;
+      });
+      (state.submissions || []).forEach(function(sub) {
+        var n = String(sub && sub.student || '').trim();
+        if (n) map[n] = true;
+      });
+      return Object.keys(map).sort();
+    }
+
+    function renderKakaoStudentChips() {
+      var wrap = document.getElementById('kakao-student-chips');
+      if (!wrap) return;
+      var names = getKnownCampStudentNames();
+      var currentTarget = getKakaoTargetStudentName();
+      if (names.length === 0) {
+        wrap.innerHTML = '<span class="text-[11px] text-slate-400">출석부나 좌석에 등록된 학생 이름이 있으면 여기에 자동 표시됩니다.</span>';
+        return;
+      }
+      wrap.innerHTML = '<span class="text-[11px] font-bold text-slate-500 mr-0.5">빠른 선택:</span>' +
+        names.map(function(n) {
+          var isSelected = currentTarget === n;
+          var cls = isSelected
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-2xs cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100/80 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 border border-amber-300/80 cursor-pointer';
+          var safeAttr = n.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return '<button type="button" onclick="selectKakaoInviteStudent(\'' + safeAttr + '\')" class="' + cls + '">' + escapeHtml(n) + '</button>';
+        }).join('');
+    }
+
+    function selectKakaoInviteStudent(name) {
+      var inp = document.getElementById('kakao-invite-student-name');
+      if (inp) inp.value = name;
+      renderKakaoStudentChips();
+      syncKakaoScheduleInputs(true);
+    }
+
+    function onKakaoInviteStudentInput() {
+      renderKakaoStudentChips();
+      syncKakaoScheduleInputs(true);
+    }
+
+    function clearKakaoInviteStudentName() {
+      var inp = document.getElementById('kakao-invite-student-name');
+      if (inp) inp.value = '';
+      renderKakaoStudentChips();
+      syncKakaoScheduleInputs(true);
+    }
+
     function getLiveRoomInviteUrl() {
       var baseDir = getCleanCampUrl();
-      var name = getSharedStudentName();
-      return baseDir + 'live.html' + (name ? ('?name=' + encodeURIComponent(name)) : '');
+      var targetName = getKakaoTargetStudentName();
+      return baseDir + 'live.html' + (targetName ? ('?name=' + encodeURIComponent(targetName)) : '');
     }
 
     function buildKakaoScheduleInviteText(sched) {
       var s = normalizeLiveSchedule(sched);
       var whenStr = formatScheduleKoreanLabel(s);
       var liveLink = getLiveRoomInviteUrl();
+      var targetName = getKakaoTargetStudentName();
+      var greeting = targetName ? (targetName + '님, 오늘 실시간 화상 수업 안내입니다.\n') : '';
       if (!s.enabled) {
-        return '[자기주도학습 캠프] 실시간 화상 수업 안내\n입장 링크: ' + liveLink;
+        return greeting + '[자기주도학습 캠프] 실시간 화상 수업 안내\n입장 링크: ' + liveLink;
       }
-      return '[자기주도학습 캠프 · ' + s.title + ']\n' +
+      return greeting + '[자기주도학습 캠프 · ' + s.title + ']\n' +
         '📅 일시: ' + whenStr + '\n' +
         '🎥 실시간 화상 입장: ' + liveLink + '\n' +
-        '• 시작 5~10분 전 이름 입력 후 카메라·화면공유로 입장해 주세요.';
+        '• 시작 5~10분 전 ' + (targetName ? '링크를 눌러' : '이름 입력 후') + ' 카메라·화면공유로 입장해 주세요.';
     }
 
     function saveLiveScheduleFromAdmin() {
@@ -2618,6 +2689,7 @@
         liveText.textContent = info.badge + ' · ' + info.summary;
         liveBanner.classList.remove('hidden');
       }
+      renderKakaoStudentChips();
       syncKakaoScheduleInputs(false);
     }
 
